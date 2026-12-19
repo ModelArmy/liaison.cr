@@ -13,9 +13,6 @@ module Liaison::Capability
     enum Nesting
       TopLevel
       InsideToolResult
-      # In the open turn's tool loop: an assistant message holding a tool call
-      # whose result the turn is still working through.
-      MidToolCall
     end
 
     # `producer` is the model that wrote the block's message and `target` the
@@ -34,7 +31,7 @@ module Liaison::Capability
       in MPSH::ToolResultBlock
         tool_result_outcome(block, profile)
       in MPSH::ReasoningBlock
-        reasoning_outcome(block, profile, nesting, producer, target)
+        reasoning_outcome(block, profile, producer, target)
       in MPSH::RefusalBlock
         # A past refusal is history: its text travels as text without loss. One
         # with no text has nothing to carry, which is the loss worth reporting.
@@ -46,36 +43,34 @@ module Liaison::Capability
     # Reasoning that belongs to the target is `Exact`. Foreign reasoning is
     # `Restructured`, not a loss: MPSH keeps the block and namespacing sheds
     # the payload. As `Degraded` it would make `Strict` refuse every
-    # cross-provider handoff of a reasoning session. Mid-tool-call, on a
-    # profile with `tool_loop_reasoning_required`, reasoning it cannot replay
-    # is `Refused` instead, since sending the loop without it is rejected.
-    # Reasoning the target owns but whose producer binds it to itself is
-    # `Restructured` on any other model, mid-tool-call too: it is still sent,
-    # and the target ignores rather than rejects it.
+    # cross-provider handoff of a reasoning session. Reasoning the target
+    # cannot carry is `Degraded` wherever it sits, a tool loop included: no
+    # target has been recorded rejecting a loop without it. Reasoning the
+    # target owns but whose producer binds it to itself is `Restructured` on
+    # any other model: it is still sent, and the target ignores it.
     private def reasoning_outcome(block : MPSH::ReasoningBlock, profile : Profile,
-                                  nesting : Nesting, producer : String?,
-                                  target : String?) : MPSH::Outcome
+                                  producer : String?, target : String?) : MPSH::Outcome
       # Ownership is not enough: with nowhere to put reasoning in a request,
       # nothing can be replayed.
-      return degrade_or_refuse(nesting, profile) if profile.reasoning.none?
+      return MPSH::Outcome::Degraded if profile.reasoning.none?
 
       # Where the native form needs a vendor-issued payload, text alone will not
       # do even when `own?` holds: empty metadata is exactly what reasoning with
       # nothing to replay looks like.
       if profile.reasoning_signature_required? && !replayable?(block, profile)
-        return degrade_or_refuse(nesting, profile)
+        return MPSH::Outcome::Degraded
       end
 
       # A message-level field carries text only, and redacted reasoning has
       # none; its content is in `provider_metadata`.
       if block.redacted? && block.text.nil? && profile.reasoning.field?
-        return degrade_or_refuse(nesting, profile)
+        return MPSH::Outcome::Degraded
       end
 
       if own?(block, profile)
         return rebound?(producer, target) ? MPSH::Outcome::Restructured : MPSH::Outcome::Exact
       end
-      required_here?(nesting, profile) ? MPSH::Outcome::Refused : MPSH::Outcome::Restructured
+      MPSH::Outcome::Restructured
     end
 
     # Whether reasoning goes from a model that binds it to a different model,
@@ -83,17 +78,6 @@ module Liaison::Capability
     def rebound?(producer : String?, target : String?) : Bool
       return false unless producer && target
       Catalog.reasoning_model_bound?(producer) && producer.downcase != target.downcase
-    end
-
-    # For reasoning this wire cannot carry: a recorded loss, except where the
-    # target requires it replayed in a tool loop and dropping it breaks the
-    # request.
-    private def degrade_or_refuse(nesting : Nesting, profile : Profile) : MPSH::Outcome
-      required_here?(nesting, profile) ? MPSH::Outcome::Refused : MPSH::Outcome::Degraded
-    end
-
-    private def required_here?(nesting : Nesting, profile : Profile) : Bool
-      nesting.mid_tool_call? && profile.tool_loop_reasoning_required?
     end
 
     # Whether a block belongs to the target: it carries the target's

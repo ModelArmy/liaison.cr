@@ -160,7 +160,7 @@ module Liaison::Protocol::Gemini
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          rendered = thought(block, index, report, plan.nesting(index))
+          rendered = thought(block, index, report)
           parts << rendered if rendered
         in MPSH::ToolCallBlock
           rendered = function_call(block, index, report, ordinals)
@@ -254,9 +254,8 @@ module Liaison::Protocol::Gemini
     end
 
     private def thought(block : MPSH::ReasoningBlock, index : Int32,
-                        report : Capability::Report,
-                        nesting : Capability::Resolver::Nesting) : Wire::Part?
-      outcome = Capability::Resolver.outcome(block, profile, nesting)
+                        report : Capability::Report) : Wire::Part?
+      outcome = Capability::Resolver.outcome(block, profile)
       report.record(outcome, "reasoning as a thought part", index, MPSH::BlockKind::Reasoning)
       return if outcome.lossy?
 

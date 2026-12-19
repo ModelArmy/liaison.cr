@@ -79,9 +79,6 @@ module Liaison::Protocol::Anthropic
     can_synthesize_user_message: true,
     # A `thinking` block without `signature` fails the request schema,
     # wherever it came from (recorded in `spec/live/anthropic_spec.cr`).
-    reasoning_signature_required: true,
-    # With thinking on, Anthropic documents that the thinking block of the
-    # turn awaiting a tool result must be sent back with it.
-    tool_loop_reasoning_required: true
+    reasoning_signature_required: true
   )
 end

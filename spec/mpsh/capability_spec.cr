@@ -169,12 +169,6 @@ describe "capability resolution" do
       # `Profile#reasoning_signature_required?`.
       outcome_of(session, 1, 0, CLAUDE).should eq(M::Outcome::Degraded)
     end
-
-    it "refuses to drop a foreign reasoning item mid-tool-call" do
-      session = Liaison::Fixtures.reasoning_mid_tool_call
-      mid = C::Resolver::Nesting::MidToolCall
-      outcome_of(session, 1, 0, CLAUDE, mid).should eq(M::Outcome::Refused)
-    end
   end
 
   # Anthropic documents that thinking from Fable and Mythos is tied to the
@@ -184,7 +178,6 @@ describe "capability resolution" do
     signed = M::ReasoningBlock.new("Thinking it over.")
     signed.put_meta("anthropic", "signature", "EqQBCkYIARgCIkB")
     top = C::Resolver::Nesting::TopLevel
-    mid = C::Resolver::Nesting::MidToolCall
 
     it "is exact on the model that produced it" do
       C::Resolver.outcome(signed, CLAUDE, top, "claude-fable-5-1", "claude-fable-5-1")
@@ -193,11 +186,9 @@ describe "capability resolution" do
 
     # Not `Degraded`, which `Strict` would refuse; and the block is still
     # sent, since the target ignores rather than rejects it.
-    it "restructures on any other model, even mid-tool-call" do
-      {top, mid}.each do |nesting|
-        C::Resolver.outcome(signed, CLAUDE, nesting, "claude-fable-5-1", "claude-opus-5-5")
-          .should eq(M::Outcome::Restructured)
-      end
+    it "restructures on any other model" do
+      C::Resolver.outcome(signed, CLAUDE, top, "claude-fable-5-1", "claude-opus-5-5")
+        .should eq(M::Outcome::Restructured)
     end
 
     it "treats point releases as different models" do
@@ -213,15 +204,15 @@ describe "capability resolution" do
     end
 
     # The rule only demotes what would otherwise be `Exact`; foreign
-    # reasoning keeps its own outcomes, mid-tool-call refusal included.
+    # reasoning keeps its own outcomes.
     it "does not soften the outcome of reasoning that is foreign anyway" do
-      C::Resolver.outcome(signed, GEMINI, mid, "claude-fable-5-1", "gemini-3.6-flash")
+      C::Resolver.outcome(signed, GEMINI, top, "claude-fable-5-1", "gemini-3.6-flash")
         .should eq(M::Outcome::Restructured)
 
       foreign = M::ReasoningBlock.new("Thinking it over.")
       foreign.put_meta("gemini", "thought_signature", "c2lnbmF0dXJl")
-      C::Resolver.outcome(foreign, CLAUDE, mid, "claude-fable-5-1", "claude-opus-5-5")
-        .should eq(M::Outcome::Refused)
+      C::Resolver.outcome(foreign, CLAUDE, top, "claude-fable-5-1", "claude-opus-5-5")
+        .should eq(M::Outcome::Degraded)
     end
   end
 

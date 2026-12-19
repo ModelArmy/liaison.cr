@@ -152,8 +152,7 @@ private def unsigned_thinking_profile(adapter : Liaison::AnthropicAdapter) : C::
     refusal_channel: base.refusal_channel?,
     can_synthesize_user_message: base.can_synthesize_user_message?,
     reasoning_signature_required: false,
-    tool_call_signature_required: base.tool_call_signature_required?,
-    tool_loop_reasoning_required: base.tool_loop_reasoning_required?)
+    tool_call_signature_required: base.tool_call_signature_required?)
 end
 
 describe "Anthropic" do
@@ -403,16 +402,15 @@ describe "Anthropic" do
     end
   end
 
-  # Whether `Profile#tool_loop_reasoning_required?` is true of this protocol.
-  # Anthropic documents that, with thinking on, the turn awaiting a tool
-  # result must start with its thinking block. A dropped block and one that
-  # never existed look the same on the wire, so each probe sends a loop begun
-  # with no reasoning at all, as a handoff from a non-reasoning protocol would,
-  # after checking from the mapped body that thinking is on.
+  # Why reasoning this protocol cannot replay is lost in a tool loop rather
+  # than refused there. Anthropic documents that, with thinking on, the turn
+  # awaiting a tool result must start with its thinking block. A dropped block
+  # and one that never existed look the same on the wire, so each probe sends a
+  # loop begun with no reasoning at all, as a handoff from a non-reasoning
+  # protocol would, after checking from the mapped body that thinking is on.
   #
-  # `claude-haiku-4-5`, with a budget, accepted it. The Claude 5 models get
-  # adaptive thinking by default and are probed in their own right. Each is
-  # skipped until recorded: `RECORD=1` cuts it, one call per model.
+  # Every model accepted it and answered from the tool result: a budget on
+  # `claude-haiku-4-5`, adaptive thinking on the three Claude 5 models.
   describe "a tool loop continued with thinking on" do
     {
       {MODEL, "anthropic_tool_loop_without_thinking",
@@ -426,10 +424,6 @@ describe "Anthropic" do
        Liaison::Options.new(tools: [weather_tool], max_output_tokens: 1024)},
     }.each do |model, transcript, options|
       it "is accepted on #{model} without the awaiting turn's thinking block" do
-        unless ENV["RECORD"]? || File.exists?("spec/transcripts/#{transcript}.json")
-          pending!("needs a recording")
-        end
-
         exchange = Liaison::AnthropicAdapter.new("anthropic").prepare(paris_exchange, model,
           C::Policy::Compensating, C::ReasoningRetention::All, options)
         JSON.parse(exchange.body)["thinking"]["type"].as_s.should_not eq "disabled"

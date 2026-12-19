@@ -87,12 +87,6 @@ module Liaison::Capability
     # deployment.
     getter? tool_call_signature_required : Bool
 
-    # Whether reasoning in an open tool loop must be replayed with the call it
-    # led to while thinking is on: dropping it there breaks the request rather
-    # than trimming it, so `Resolver` refuses where it would otherwise degrade.
-    # True only for Anthropic.
-    getter? tool_loop_reasoning_required : Bool
-
     def initialize(
       @provider : String,
       metadata_key : String? = nil,
@@ -107,7 +101,6 @@ module Liaison::Capability
       @can_synthesize_user_message : Bool = true,
       @reasoning_signature_required : Bool = false,
       @tool_call_signature_required : Bool = false,
-      @tool_loop_reasoning_required : Bool = false,
     )
       @metadata_key = metadata_key || @provider
     end
@@ -134,8 +127,7 @@ module Liaison::Capability
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: @tool_call_signature_required,
-        tool_loop_reasoning_required: @tool_loop_reasoning_required)
+        tool_call_signature_required: @tool_call_signature_required)
     end
 
     # The same profile with `Either` resolved to `Effort` or `Budget`. Raises
@@ -164,8 +156,7 @@ module Liaison::Capability
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: @tool_call_signature_required,
-        tool_loop_reasoning_required: @tool_loop_reasoning_required)
+        tool_call_signature_required: @tool_call_signature_required)
     end
 
     # The same profile, requiring signed tool calls. This narrows: a call that
@@ -194,8 +185,7 @@ module Liaison::Capability
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: true,
-        tool_loop_reasoning_required: @tool_loop_reasoning_required)
+        tool_call_signature_required: true)
     end
   end
 end

@@ -137,7 +137,7 @@ module Liaison::Protocol::Responses
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          item = reasoning(block, index, report, plan.nesting(index))
+          item = reasoning(block, index, report)
           items << item if item
         in MPSH::ToolCallBlock
           item = tool_call(block, index, report)
@@ -159,9 +159,8 @@ module Liaison::Protocol::Responses
     # A reasoning item, which can carry the opaque payload a redacted trace
     # consists of.
     private def reasoning(block : MPSH::ReasoningBlock, index : Int32,
-                          report : Capability::Report,
-                          nesting : Capability::Resolver::Nesting) : Wire::Item?
-      outcome = Capability::Resolver.outcome(block, profile, nesting)
+                          report : Capability::Report) : Wire::Item?
+      outcome = Capability::Resolver.outcome(block, profile)
       report.record(outcome, "reasoning as an item", index, MPSH::BlockKind::Reasoning)
       return if outcome.lossy?
 

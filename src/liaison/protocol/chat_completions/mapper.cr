@@ -149,7 +149,7 @@ module Liaison::Protocol::ChatCompletions
           calls << rendered if rendered
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          reasoning_text(block, index, report, plan.nesting(index)).try { |text| reasoning << text }
+          reasoning_text(block, index, report).try { |text| reasoning << text }
         in MPSH::RefusalBlock
           refusal = refusal_text(block, index, report, parts)
         in MPSH::TextBlock, MPSH::ImageBlock, MPSH::AudioBlock,
@@ -212,9 +212,8 @@ module Liaison::Protocol::ChatCompletions
     end
 
     private def reasoning_text(block : MPSH::ReasoningBlock, index : Int32,
-                               report : Capability::Report,
-                               nesting : Capability::Resolver::Nesting) : String?
-      outcome = Capability::Resolver.outcome(block, profile, nesting)
+                               report : Capability::Report) : String?
+      outcome = Capability::Resolver.outcome(block, profile)
       report.record(outcome, "reasoning carried as reasoning_content",
         index, MPSH::BlockKind::Reasoning)
       block.text

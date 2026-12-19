@@ -294,10 +294,12 @@ labelled V (vulnerabilities) and C (correctness). Done so far:
   `DEVELOPMENT.md`, *Live specs*, says why.
 - **V6.** Response bodies and SSE frames are bounded, Azure's `api-version` is
   encoded, and an archive with an unknown role is refused.
-- **C1.** Reasoning a target cannot replay in an open tool loop is refused only
-  where that target requires it there: `Profile#tool_loop_reasoning_required`,
-  true for Anthropic, and only while the request thinks. The specification
-  (1.9) says so; elsewhere such reasoning is an ordinary loss.
+- **C1.** The mid-tool-call refusal, which the specification required and no
+  mapper applied, is withdrawn rather than enforced. Anthropic documents that
+  a tool loop without its thinking block is rejected; recorded against four
+  Claude models, none rejected it (`docs/protocols/ANTHROPIC.md`). Reasoning a
+  target cannot replay is lost in a tool loop as anywhere else, and the
+  specification (1.10) says so.
 - **C2.** A block inside a tool result that cannot travel costs that block, not
   the result: `Resolver.frame_outcome` decides whether a result is sent, and a
   degraded block's fallback text stays in the result instead of going out in a
@@ -307,10 +309,8 @@ labelled V (vulnerabilities) and C (correctness). Done so far:
   gone, so `Options#max_output_tokens` is the only cap; four `Profile` fields
   that drove nothing are deleted; and two small inconsistencies are fixed.
 
-Next: **C9**, a tool loop with no reasoning continued on Anthropic with
-thinking on, which waits on one paid recording
-(`anthropic_tool_loop_without_thinking`). Then `WILL FIX`, which `SCOPE.md`
-orders by urgency.
+`MUST FIX` is empty again. Next: `WILL FIX`, which `SCOPE.md` orders by
+urgency, starting with **Responses requests are stored at the provider**.
 
 **Waiting on a recording: Azure GPT-5.6 Luna and GPT-6 Luna.** Nothing to
 catalogue, since Azure deployment names carry no model identity, but one claim

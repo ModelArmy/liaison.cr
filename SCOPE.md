@@ -14,25 +14,7 @@ outstanding belongs here, because nobody greps a codebase for open questions.
 
 ## MUST FIX
 
-Vulnerabilities (V) first, then correctness (C). Labels are stable: a fixed
-item is deleted, and the rest keep their numbers; a new one takes the next.
-
-### C9. A tool loop with no reasoning, continued on Anthropic with thinking on
-
-Anthropic documents that, while thinking is on, the assistant turn awaiting a
-tool result must start with its thinking block. A loop begun on a protocol or
-model that produced no reasoning has no block there at all, so `Resolver` has
-nothing to refuse and the shard sends a request Anthropic says it rejects.
-Thinking is on for every Claude 5 model, which always gets adaptive thinking,
-so this covers any tool loop handed to Claude 5 part-way through: the
-shard's defining move, at its most likely moment.
-
-Predicted from Anthropic's documentation; `spec/live/anthropic_spec.cr` holds
-the probe, skipped until recorded. **Open: what to do once it is confirmed.**
-Turning thinking off for that request is a recorded loss of the caller's
-reasoning control, but Opus 5.5 and Fable reject `thinking: disabled`. Refusing
-before sending is honest and stops the handoff. Which is right may differ by
-model.
+Nothing outstanding.
 
 ---
 

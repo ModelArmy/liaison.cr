@@ -156,9 +156,10 @@ describe "Anthropic round trip" do
     end
   end
 
-  # With thinking on, the turn awaiting a tool result must carry its thinking
-  # block, so reasoning there that cannot be replayed is refused under any
-  # policy. With thinking off it is an ordinary loss.
+  # Reasoning this protocol cannot replay is lost in a tool loop as anywhere
+  # else, with thinking on: recorded against four Claude models, none rejected
+  # a loop whose awaiting turn had no thinking block
+  # (`spec/live/anthropic_spec.cr`).
   describe "reasoning in an open tool loop" do
     loop_with = ->(reasoning : M::ReasoningBlock) do
       call = M::ToolCallBlock.new("mc_loop_weather", "get_weather", M::Object{"city" => "Kyoto".as(M::Value)})
@@ -167,28 +168,14 @@ describe "Anthropic round trip" do
         Liaison::Fixtures.assistant(reasoning, call),
         Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id, Liaison::Fixtures.blocks(Liaison::Fixtures.text("18C")))))
     end
-    unsigned = M::ReasoningBlock.new("Look it up.")
-    effort = Liaison::Options.new(reasoning: Liaison::Reasoning::Effort::Low)
-    # Narrowed for the model, as `Client` maps.
-    mapper = ->(model : String) { P::Anthropic::Mapper.new(Liaison::AnthropicAdapter.new.narrowed(model)) }
+    # Narrowed for the model, as `Client` maps. Every Claude 5 model thinks.
+    mapper = P::Anthropic::Mapper.new(Liaison::AnthropicAdapter.new.narrowed("claude-opus-5-5"))
 
-    it "is refused where the model thinks by default" do
-      expect_raises(C::RefusedError, /thinking block/) do
-        mapper.call("claude-opus-5-5").map(loop_with.call(unsigned), "claude-opus-5-5", C::Policy::Lenient)
-      end
-    end
-
-    it "is refused where the request asks for thinking" do
-      expect_raises(C::RefusedError, /thinking block/) do
-        mapper.call("claude-sonnet-4-6").map(loop_with.call(unsigned), "claude-sonnet-4-6", C::Policy::Lenient,
-          options: effort)
-      end
-    end
-
-    it "degrades where the request does not think" do
-      request, report = mapper.call("claude-sonnet-4-6").map(loop_with.call(unsigned), "claude-sonnet-4-6",
+    it "degrades reasoning it cannot replay, with thinking on" do
+      request, report = mapper.map(loop_with.call(M::ReasoningBlock.new("Look it up.")), "claude-opus-5-5",
         C::Policy::Lenient)
 
+      request.to_json.should contain(%("thinking":{"type":"adaptive"))
       report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
       request.to_json.should_not contain(%("type":"thinking"))
     end
@@ -196,20 +183,10 @@ describe "Anthropic round trip" do
     it "replays the model's own signed reasoning" do
       signed = M::ReasoningBlock.new("Look it up.")
       signed.put_meta("anthropic", "signature", "EqQBCkYIARgCIkB")
-      request, report = mapper.call("claude-opus-5-5").map(loop_with.call(signed), "claude-opus-5-5",
-        C::Policy::Strict)
+      request, report = mapper.map(loop_with.call(signed), "claude-opus-5-5", C::Policy::Strict)
 
       report.annotations.map(&.outcome).should_not contain(M::Outcome::Degraded)
       request.to_json.should contain(%("signature":"EqQBCkYIARgCIkB"))
-    end
-
-    it "degrades reasoning from a turn that is already complete" do
-      session = loop_with.call(unsigned)
-      session << Liaison::Fixtures.assistant(Liaison::Fixtures.text("18C in Kyoto."))
-      session << Liaison::Fixtures.user(Liaison::Fixtures.text("Thanks."))
-
-      _, report = mapper.call("claude-opus-5-5").map(session, "claude-opus-5-5", C::Policy::Lenient)
-      report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
     end
   end
 

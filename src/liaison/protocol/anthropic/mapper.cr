@@ -45,10 +45,9 @@ module Liaison::Protocol::Anthropic
       cap = options.max_output_tokens || DEFAULT_MAX_TOKENS
       budget, effort, disabled = reasoning(options, model, cap, report)
       display = adaptive_display(options, model, budget, effort, disabled)
-      thinking = !disabled && !!(budget || effort || display)
 
       rendered = session.messages.map_with_index do |message, index|
-        Wire::Message.new(role_of(message), blocks_for(message, index, report, plan, model, thinking))
+        Wire::Message.new(role_of(message), blocks_for(message, index, report, plan, model))
       end
 
       messages = normalize(rendered, report)
@@ -192,16 +191,14 @@ module Liaison::Protocol::Anthropic
     private def blocks_for(message : MPSH::Message, index : Int32,
                            report : Capability::Report,
                            plan : Capability::Retention::Plan,
-                           model : String, thinking : Bool) : Array(Wire::Block)
+                           model : String) : Array(Wire::Block)
       blocks = [] of Wire::Block
 
       message.content.each do |block|
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          # The loop's reasoning is required only while this request thinks.
-          nesting = thinking ? plan.nesting(index) : Capability::Resolver::Nesting::TopLevel
-          rendered = thinking(block, index, report, nesting, message.provenance.try(&.model), model)
+          rendered = thinking(block, index, report, message.provenance.try(&.model), model)
           blocks << rendered if rendered
         in MPSH::ToolCallBlock
           rendered = tool_use(block, index, report)
@@ -269,9 +266,9 @@ module Liaison::Protocol::Anthropic
     # read it, for reasoning only its producer can use.
     private def thinking(block : MPSH::ReasoningBlock, index : Int32,
                          report : Capability::Report,
-                         nesting : Capability::Resolver::Nesting,
                          producer : String?, target : String) : Wire::Block?
-      outcome = Capability::Resolver.outcome(block, profile, nesting, producer, target)
+      outcome = Capability::Resolver.outcome(block, profile,
+        Capability::Resolver::Nesting::TopLevel, producer, target)
       if outcome.restructured? && Capability::Resolver.rebound?(producer, target)
         report.record(outcome, "reasoning by #{producer}, which #{target} ignores",
           index, MPSH::BlockKind::Reasoning, note: true)

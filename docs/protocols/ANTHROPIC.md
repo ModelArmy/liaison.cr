@@ -313,23 +313,32 @@ show whether it was ignored; that rests on the documentation.
 
 ## Reasoning in an open tool loop
 
+### Live finding: a loop without its thinking block is accepted
+
 Anthropic documents that, while thinking is on, the assistant turn awaiting a
-tool result must start with its thinking block. So reasoning there that this
-protocol cannot replay — a foreign trace, or one with no signature — is not an
-ordinary loss: dropping it is a rejected request. `tool_loop_reasoning_required`
-records this, true only here, and `Resolver` refuses such a block under every
-policy rather than degrading it. Where the request does not think, the block is
-lost as anywhere else.
+tool result must start with its thinking block. Taken at its word, reasoning
+there that this protocol cannot replay — a foreign trace, or one with no
+signature — could not be dropped, only refused.
 
-"Thinking on" is whatever the mapper sends: a budget, an effort, or the
-adaptive thinking it asks for on every Claude 5 model. A compatible endpoint
-such as Ollama's is never sent adaptive thinking, so its tool loops are not
-refused.
+Recorded, the rule does not hold. `spec/live/anthropic_spec.cr` sends a tool
+loop begun with no reasoning at all, continued with thinking on, to four
+models:
 
-**Not yet recorded.** `spec/live/anthropic_spec.cr` holds the probe, skipped
-until it is recorded: a tool loop begun with no reasoning, continued with
-thinking on. A dropped block and one that never existed look the same on the
-wire, so that one call tests both.
+Model              |Thinking sent  |Result                        
+-------------------|---------------|------------------------------
+`claude-haiku-4-5` |budget 1,024   |200, answered from the result 
+`claude-opus-5-5`  |adaptive       |200, answered from the result 
+`claude-sonnet-5-5`|adaptive       |200, answered from the result 
+`claude-haiku-5-5` |adaptive       |200, answered from the result 
+
+A dropped block and one that never existed look the same on the wire, so
+these settle both. Such reasoning is therefore `Degraded` here as anywhere,
+and a session handed to Claude part-way through a tool loop goes through.
+
+Two things worth knowing. None of the four replies carried a thinking block
+of its own, so whether a model would have thought on that turn is not shown.
+And this is four models on one day: a rejection on another is a per-model
+`Capability::Catalog` question, with its own transcript.
 
 ## Streaming
 
