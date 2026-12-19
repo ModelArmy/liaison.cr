@@ -311,6 +311,26 @@ thinking to Opus: the Fable turn is taken from the recording in which Fable
 thought, since adaptive thinking cannot be relied on to recur. A reply cannot
 show whether it was ignored; that rests on the documentation.
 
+## Reasoning in an open tool loop
+
+Anthropic documents that, while thinking is on, the assistant turn awaiting a
+tool result must start with its thinking block. So reasoning there that this
+protocol cannot replay — a foreign trace, or one with no signature — is not an
+ordinary loss: dropping it is a rejected request. `tool_loop_reasoning_required`
+records this, true only here, and `Resolver` refuses such a block under every
+policy rather than degrading it. Where the request does not think, the block is
+lost as anywhere else.
+
+"Thinking on" is whatever the mapper sends: a budget, an effort, or the
+adaptive thinking it asks for on every Claude 5 model. A compatible endpoint
+such as Ollama's is never sent adaptive thinking, so its tool loops are not
+refused.
+
+**Not yet recorded.** `spec/live/anthropic_spec.cr` holds the probe, skipped
+until it is recorded: a tool loop begun with no reasoning, continued with
+thinking on. A dropped block and one that never existed look the same on the
+wire, so that one call tests both.
+
 ## Streaming
 
 `Protocol::Anthropic::Assembler`, over `"stream": true` on the same path.

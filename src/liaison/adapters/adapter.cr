@@ -68,7 +68,6 @@ module Liaison
     abstract def prepare(session : MPSH::Session, model : String,
                          policy : Capability::Policy,
                          retention : Capability::ReasoningRetention,
-                         max_tokens : Int32,
                          options : Options) : Exchange
 
     # `prepare`, asking for a stream, or `nil` if this adapter cannot stream;
@@ -76,7 +75,6 @@ module Liaison
     def prepare_stream(session : MPSH::Session, model : String,
                        policy : Capability::Policy,
                        retention : Capability::ReasoningRetention,
-                       max_tokens : Int32,
                        options : Options = Options.new) : StreamExchange?
       nil
     end

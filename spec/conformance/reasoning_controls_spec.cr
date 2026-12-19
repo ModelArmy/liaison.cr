@@ -32,7 +32,7 @@ private def exchange(protocol : Liaison::ProtocolKind, options : Liaison::Option
                      model : String = "test-model",
                      policy : C::Policy = C::Policy::Lenient) : Liaison::Adapter::Exchange
   adapter_for(protocol).prepare(asked, model, policy,
-    C::ReasoningRetention::All, 4096, options)
+    C::ReasoningRetention::All, options)
 end
 
 private def body(protocol : Liaison::ProtocolKind, options : Liaison::Options,
@@ -97,7 +97,7 @@ describe "reasoning controls" do
 
       ollama = Liaison::AnthropicAdapter.new("ollama")
       plain = JSON.parse(ollama.prepare(asked, "gemma4:26b", C::Policy::Lenient,
-        C::ReasoningRetention::All, 4096, Liaison::Options.new).body)
+        C::ReasoningRetention::All, Liaison::Options.new).body)
       plain["thinking"]?.should be_nil
     end
 
@@ -392,6 +392,12 @@ describe "reasoning controls" do
 
       control_loss(exchange(Liaison::ProtocolKind::Gemini, off, "gemini-3.1-pro-preview"))
         .should eq M::Outcome::Degraded
+    end
+
+    it "matches the Gemini model name without regard to case" do
+      request = body(Liaison::ProtocolKind::Gemini, off, "Gemini-3.1-Pro-Preview")
+
+      request["generationConfig"]["thinkingConfig"]["thinkingLevel"].as_s.should eq "LOW"
     end
 
     it "is refused under the default policy" do

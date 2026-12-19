@@ -137,7 +137,7 @@ module Liaison::Protocol::Responses
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          item = reasoning(block, index, report)
+          item = reasoning(block, index, report, plan.nesting(index))
           items << item if item
         in MPSH::ToolCallBlock
           item = tool_call(block, index, report)
@@ -159,8 +159,9 @@ module Liaison::Protocol::Responses
     # A reasoning item, which can carry the opaque payload a redacted trace
     # consists of.
     private def reasoning(block : MPSH::ReasoningBlock, index : Int32,
-                          report : Capability::Report) : Wire::Item?
-      outcome = Capability::Resolver.outcome(block, profile)
+                          report : Capability::Report,
+                          nesting : Capability::Resolver::Nesting) : Wire::Item?
+      outcome = Capability::Resolver.outcome(block, profile, nesting)
       report.record(outcome, "reasoning as an item", index, MPSH::BlockKind::Reasoning)
       return if outcome.lossy?
 
@@ -189,7 +190,7 @@ module Liaison::Protocol::Responses
     private def tool_output(block : MPSH::ToolResultBlock, index : Int32,
                             report : Capability::Report,
                             pending : Array(Wire::Part)) : Wire::Item
-      outcome = Capability::Resolver.outcome(block, profile)
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result as a function_call_output item",
         index, MPSH::BlockKind::ToolResult)
 
@@ -201,7 +202,11 @@ module Liaison::Protocol::Responses
         else
           part = render(nested, index, report, "user",
             Capability::Resolver::Nesting::InsideToolResult)
-          if part
+          case part
+          when Wire::TextPart
+            # A fallback is text, and stays in the result.
+            text << part.text
+          when Wire::Part
             pending << part
             text << COMPENSATION_PLACEHOLDER
           end
@@ -264,8 +269,10 @@ module Liaison::Protocol::Responses
       end
     end
 
+    # Raises `RefusedError` for a media type with no wire format.
     private def format_of(media_type : String) : String
-      media_type.split('/').last
+      AUDIO_FORMATS[media_type]? ||
+        raise Capability::RefusedError.new(NAME, "audio type #{media_type} has no input_audio format")
     end
   end
 end

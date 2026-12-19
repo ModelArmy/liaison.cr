@@ -27,8 +27,8 @@ module Liaison
     end
 
     # Sends the session and returns the reply with its `Report`. `policy` and
-    # `retention` override the client's for this call. `max_tokens` defaults
-    # per provider; only the Anthropic protocol requires it.
+    # `retention` override the client's for this call. The output cap is
+    # `options.max_output_tokens`.
     #
     # The session gains the exchange's content losses as annotations, each
     # once (`Report#annotate`); that is the only change `send` makes to it.
@@ -41,9 +41,8 @@ module Liaison
     def send(session : MPSH::Session, model : String,
              policy : Capability::Policy? = nil,
              retention : Capability::ReasoningRetention? = nil,
-             max_tokens : Int32? = nil,
              options : Options = Options.new) : {MPSH::Message, Capability::Report}
-      once(session, model, policy, retention, max_tokens, options)
+      once(session, model, policy, retention, options)
     end
 
     # The same turn, streamed: passing a block is the request to stream. The
@@ -66,17 +65,15 @@ module Liaison
     def send(session : MPSH::Session, model : String,
              policy : Capability::Policy? = nil,
              retention : Capability::ReasoningRetention? = nil,
-             max_tokens : Int32? = nil,
              options : Options = Options.new,
              &block : Streaming::Event, Streaming::Turn ->) : {MPSH::Message, Capability::Report}
       adapter = provider.adapter
       streamed = adapter.prepare_stream(session, model,
         policy || @policy,
         retention || @retention,
-        max_tokens || provider.default_max_tokens,
         options)
 
-      return once(session, model, policy, retention, max_tokens, options) unless streamed
+      return once(session, model, policy, retention, options) unless streamed
 
       turn = Streaming::Turn.new
       assembler = streamed.assembler
@@ -112,12 +109,10 @@ module Liaison
     private def once(session : MPSH::Session, model : String,
                      policy : Capability::Policy?,
                      retention : Capability::ReasoningRetention?,
-                     max_tokens : Int32?,
                      options : Options) : {MPSH::Message, Capability::Report}
       exchange = provider.adapter.prepare(session, model,
         policy || @policy,
         retention || @retention,
-        max_tokens || provider.default_max_tokens,
         options)
 
       reply = exchange.read(transmit(model, exchange.body))

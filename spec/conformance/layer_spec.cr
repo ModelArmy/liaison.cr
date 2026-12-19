@@ -74,7 +74,7 @@ describe "the live layer" do
       session << M::Message.user("Hi")
 
       reply = ollama.adapter.prepare(session, "gpt-oss:20b",
-        C::Policy::Strict, C::ReasoningRetention::All, 1024)
+        C::Policy::Strict, C::ReasoningRetention::All)
         .read(Loopback.recorded_body("ollama_responses_text"))
 
       reasoning = reply.content.select(M::ReasoningBlock).first
@@ -88,7 +88,7 @@ describe "the live layer" do
         Liaison::Server.new("openai", "https://api.openai.com"),
         Liaison::ProtocolKind::Responses)
       exchange = openai.adapter.prepare(session, "gpt-5",
-        C::Policy::Lenient, C::ReasoningRetention::All, 1024)
+        C::Policy::Lenient, C::ReasoningRetention::All)
 
       exchange.body.should_not contain "encrypted_content"
     end
@@ -112,7 +112,7 @@ describe "the live layer" do
         Liaison::ProtocolKind::Anthropic)
 
       exchange = ollama.adapter.prepare(session, "llama3.2",
-        C::Policy::Lenient, C::ReasoningRetention::All, 1024)
+        C::Policy::Lenient, C::ReasoningRetention::All)
 
       thinking_parts(exchange.body).should be_empty
       JSON.parse(exchange.body)["messages"].as_a
@@ -130,7 +130,7 @@ describe "the live layer" do
         Liaison::ProtocolKind::Anthropic)
 
       exchange = anthropic.adapter.prepare(session, "claude-sonnet-4-6",
-        C::Policy::Lenient, C::ReasoningRetention::All, 1024)
+        C::Policy::Lenient, C::ReasoningRetention::All)
 
       blocks = thinking_parts(exchange.body)
       blocks.size.should eq 1
@@ -147,7 +147,7 @@ describe "the live layer" do
       gateway.profile.metadata_key.should eq "anthropic"
 
       exchange = gateway.adapter.prepare(signed_session, "claude-sonnet-4-6",
-        C::Policy::Lenient, C::ReasoningRetention::All, 1024)
+        C::Policy::Lenient, C::ReasoningRetention::All)
 
       thinking_parts(exchange.body).size.should eq 1
     end
@@ -303,7 +303,7 @@ describe "the live layer" do
       session << M::Message.user("What is the tallest mountain?")
 
       exchange = provider.adapter.prepare(session, "llama3.2",
-        C::Policy::Compensating, C::ReasoningRetention::All, 4096)
+        C::Policy::Compensating, C::ReasoningRetention::All)
 
       exchange.body.should contain "llama3.2"
       # Chat Completions carries the system prompt as a message, where MPSH
@@ -329,7 +329,7 @@ describe "the live layer" do
       session << M::Message.user("Weather in Paris and Bogota?")
 
       exchange = provider.adapter.prepare(session, "llama3.2",
-        C::Policy::Compensating, C::ReasoningRetention::All, 4096)
+        C::Policy::Compensating, C::ReasoningRetention::All)
       reply = exchange.read(RF::CHAT_TOOL_CALL)
 
       calls = reply.content.select(M::ToolCallBlock)
@@ -338,25 +338,21 @@ describe "the live layer" do
     end
   end
 
-  describe "provider defaults" do
-    it "carries a per-provider max_tokens" do
-      provider = Liaison::Provider.for(
-        Liaison::Server.new("anthropic", "https://api.anthropic.com"),
-        Liaison::ProtocolKind::Anthropic, default_max_tokens: 2048)
-
-      provider.default_max_tokens.should eq 2048
-    end
-
-    # A deployment fact most of the time, a request fact occasionally.
-    it "lets a call override the provider default" do
+  # `Options#max_output_tokens` is the only output cap. Anthropic requires one,
+  # so its adapter supplies a default where none is asked for.
+  describe "the output cap" do
+    it "is Anthropic's default unless the options set one" do
       adapter = Liaison::AnthropicAdapter.new("anthropic")
       session = M::Session.new
       session << M::Message.user("Hello")
 
-      exchange = adapter.prepare(session, "claude-sonnet-4-6",
-        C::Policy::Compensating, C::ReasoningRetention::All, 512)
+      default = adapter.prepare(session, "claude-sonnet-4-6",
+        C::Policy::Compensating, C::ReasoningRetention::All)
+      asked = adapter.prepare(session, "claude-sonnet-4-6",
+        C::Policy::Compensating, C::ReasoningRetention::All, Liaison::Options.new(max_output_tokens: 512))
 
-      JSON.parse(exchange.body)["max_tokens"].as_i.should eq 512
+      JSON.parse(default.body)["max_tokens"].as_i.should eq P::Anthropic::DEFAULT_MAX_TOKENS
+      JSON.parse(asked.body)["max_tokens"].as_i.should eq 512
     end
   end
 end

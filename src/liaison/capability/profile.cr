@@ -44,13 +44,6 @@ module Liaison::Capability
     Either # both are spelled; the deployment decides which
   end
 
-  enum SystemPlacement
-    InMessages   # Chat Completions `role: system` / `developer`
-    Instructions # Responses API
-    Parameter    # Anthropic `system`
-    Structured   # Gemini `systemInstruction.parts`
-  end
-
   # A protocol's declaration of what it can express. Values are a starting
   # point, confirmed against each vendor's live docs rather than trusted.
   # Media support is declared per media type: a model may take PNG and not
@@ -77,10 +70,6 @@ module Liaison::Capability
     getter? server_executed : Bool
     getter? refusal_channel : Bool
     getter? can_synthesize_user_message : Bool
-    getter? alternation_required : Bool
-    getter? first_message_must_be_user : Bool
-    getter system_placement : SystemPlacement
-    getter? string_shorthand : Bool
     # Whether this protocol's reasoning blocks are valid only with a payload the
     # vendor issued, such as a signature. True only for Anthropic, where a
     # `thinking` block without `signature` fails the request schema (recorded
@@ -98,6 +87,12 @@ module Liaison::Capability
     # deployment.
     getter? tool_call_signature_required : Bool
 
+    # Whether reasoning in an open tool loop must be replayed with the call it
+    # led to while thinking is on: dropping it there breaks the request rather
+    # than trimming it, so `Resolver` refuses where it would otherwise degrade.
+    # True only for Anthropic.
+    getter? tool_loop_reasoning_required : Bool
+
     def initialize(
       @provider : String,
       metadata_key : String? = nil,
@@ -110,12 +105,9 @@ module Liaison::Capability
       @server_executed : Bool = false,
       @refusal_channel : Bool = false,
       @can_synthesize_user_message : Bool = true,
-      @alternation_required : Bool = false,
-      @first_message_must_be_user : Bool = false,
-      @system_placement : SystemPlacement = SystemPlacement::InMessages,
-      @string_shorthand : Bool = true,
       @reasoning_signature_required : Bool = false,
       @tool_call_signature_required : Bool = false,
+      @tool_loop_reasoning_required : Bool = false,
     )
       @metadata_key = metadata_key || @provider
     end
@@ -141,12 +133,9 @@ module Liaison::Capability
         server_executed: @server_executed,
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
-        alternation_required: @alternation_required,
-        first_message_must_be_user: @first_message_must_be_user,
-        system_placement: @system_placement,
-        string_shorthand: @string_shorthand,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: @tool_call_signature_required)
+        tool_call_signature_required: @tool_call_signature_required,
+        tool_loop_reasoning_required: @tool_loop_reasoning_required)
     end
 
     # The same profile with `Either` resolved to `Effort` or `Budget`. Raises
@@ -174,12 +163,9 @@ module Liaison::Capability
         server_executed: @server_executed,
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
-        alternation_required: @alternation_required,
-        first_message_must_be_user: @first_message_must_be_user,
-        system_placement: @system_placement,
-        string_shorthand: @string_shorthand,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: @tool_call_signature_required)
+        tool_call_signature_required: @tool_call_signature_required,
+        tool_loop_reasoning_required: @tool_loop_reasoning_required)
     end
 
     # The same profile, requiring signed tool calls. This narrows: a call that
@@ -207,12 +193,9 @@ module Liaison::Capability
         server_executed: @server_executed,
         refusal_channel: @refusal_channel,
         can_synthesize_user_message: @can_synthesize_user_message,
-        alternation_required: @alternation_required,
-        first_message_must_be_user: @first_message_must_be_user,
-        system_placement: @system_placement,
-        string_shorthand: @string_shorthand,
         reasoning_signature_required: @reasoning_signature_required,
-        tool_call_signature_required: true)
+        tool_call_signature_required: true,
+        tool_loop_reasoning_required: @tool_loop_reasoning_required)
     end
   end
 end

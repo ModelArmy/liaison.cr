@@ -54,6 +54,19 @@ module Liaison::MPSH
       turns
     end
 
+    # Indices of the assistant messages in the open turn that hold a tool call:
+    # the tool loop still running, whose reasoning some providers require
+    # replayed until the loop ends.
+    def tool_loop_indices(messages : Array(Message)) : Set(Int32)
+      open = segment(messages).last?
+      return Set(Int32).new if open.nil? || open.completed?
+
+      (open.first..open.last).select do |index|
+        message = messages[index]
+        message.role.assistant? && message.content.any?(ToolCallBlock)
+      end.to_set
+    end
+
     def completed_indices(messages : Array(Message)) : Set(Int32)
       segment(messages).each_with_object(Set(Int32).new) do |turn, acc|
         next unless turn.completed?

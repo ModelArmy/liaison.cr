@@ -15,7 +15,6 @@ module Liaison
   class Provider
     getter server : Server
     getter adapter : Adapter
-    getter default_max_tokens : Int32
 
     # `vendor` defaults to the protocol's vendor only when the server's name
     # matches it (`anthropic` speaking Anthropic), and otherwise to the
@@ -28,7 +27,6 @@ module Liaison
     # Completions only. Raises `ArgumentError` for a field or unit the
     # protocol cannot use.
     def self.for(server : Server, protocol : ProtocolKind, vendor : String? = nil,
-                 default_max_tokens : Int32 = Liaison::Protocol::Anthropic::DEFAULT_MAX_TOKENS,
                  reasoning_unit : Capability::ReasoningUnit? = nil,
                  max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil) : Provider
       canonical = case protocol
@@ -54,7 +52,7 @@ module Liaison
                 end
 
       check_reasoning_unit(adapter, reasoning_unit)
-      new(server, adapter, default_max_tokens)
+      new(server, adapter)
     end
 
     # Azure OpenAI's Chat Completions or Responses surface: OpenAI's wire shape
@@ -65,7 +63,6 @@ module Liaison
     # Azure's dated versions drift.
     def self.for_azure(server : Server, protocol : ProtocolKind, api_version : String,
                        vendor : String? = nil,
-                       default_max_tokens : Int32 = Liaison::Protocol::Anthropic::DEFAULT_MAX_TOKENS,
                        reasoning_unit : Capability::ReasoningUnit? = nil,
                        max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil) : Provider
       canonical = case protocol
@@ -91,7 +88,7 @@ module Liaison
                 end
 
       check_reasoning_unit(adapter, reasoning_unit)
-      new(server, adapter, default_max_tokens)
+      new(server, adapter)
     end
 
     # Raises `ArgumentError` when `unit` is one the adapter's protocol cannot
@@ -106,8 +103,7 @@ module Liaison
         "#{unit} cannot be requested of it")
     end
 
-    def initialize(@server : Server, @adapter : Adapter,
-                   @default_max_tokens : Int32 = Liaison::Protocol::Anthropic::DEFAULT_MAX_TOKENS)
+    def initialize(@server : Server, @adapter : Adapter)
     end
 
     # What this deployment can express after vendor narrowing: what a handoff

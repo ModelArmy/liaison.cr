@@ -194,7 +194,7 @@ A reasoning block with `redacted: true` and empty `text` marks the case where a 
 
 **Do not drop reasoning blocks on cross-provider handoff.** Dropping them silently alters message structure. Retain the block, let `provider_metadata` carry whatever the originating provider needs echoed back, and let the target provider's mapper ignore what it can't read. What survives a handoff is the structural fact that reasoning happened, plus any plain text; what's left behind is the opaque payload, automatically.
 
-Some providers require reasoning items be replayed **unmodified** in later turns of the same session, particularly mid-tool-call. That is precisely what namespaced `provider_metadata` preserves — and it is the one place where dropping foreign reasoning is not cosmetic. Between a tool call and its result, an absent reasoning item breaks the turn rather than trimming it, so that position alone maps to **Refused**.
+Some providers require reasoning items be replayed **unmodified** in later turns of the same session, particularly mid-tool-call. That is precisely what namespaced `provider_metadata` preserves — and it is the one place where dropping foreign reasoning is not cosmetic. Where the target requires it, an absent reasoning item breaks the request rather than trimming it: Anthropic, while thinking is on, rejects a turn awaiting a tool result that does not start with its thinking block. There, and only there, reasoning the target cannot replay maps to **Refused**. A target with no such requirement loses it as it would anywhere else, and a profile declares which it is.
 
 Elsewhere, handing foreign reasoning to a provider that cannot read it is **Restructured**, not Degraded. The block survives in MPSH, a later return to the originating provider replays it intact, and the only thing the new provider misses is working it could never have interpreted.
 
@@ -373,7 +373,7 @@ Block                                                   |Chat Completions       
 `tool_call` / `tool_result` (`server_executed`, foreign)|**Degraded** → text                  |**Degraded** → text      |**Degraded** → text                |**Degraded** → text        
 `reasoning` (foreign)                                   |Restructured                         |Restructured             |Restructured                       |Restructured               
 `reasoning` (own vendor, or unattributed)               |Exact                                |Exact                    |Exact                              |Exact                      
-`reasoning` (foreign, mid-tool-call)                    |**Refused**                          |**Refused**              |**Refused**                        |**Refused**                
+`reasoning` (foreign, mid-tool-call)                    |As above                             |As above                 |**Refused** while thinking is on   |As above                   
 `refusal` (with `reason`)                               |Restructured → text                  |Restructured → text      |Restructured → text                |Restructured → text        
 `refusal` (no `reason`)                                 |**Degraded**                         |**Degraded**             |**Degraded**                       |**Degraded**               
 
@@ -557,7 +557,7 @@ All structural. No API key, no model, no network.
 - [ ] Capability matrix declared per implementation, verified against live docs
 - [ ] Compensation synthesized at map time, never written back
 - [ ] Degradation recorded as annotations; refusal is a real outcome
-- [ ] Foreign reasoning is Restructured, not Degraded; Refused only mid-tool-call
+- [ ] Foreign reasoning is Restructured, not Degraded; Refused only mid-tool-call, on a target that requires it there
 - [ ] Refusal carries its reason as text where there is no refusal channel
 - [ ] Structural adaptations classified; merge and placeholder are Compensated
 - [ ] Reasoning retention offered as a playback preference, counted and not annotated
@@ -568,9 +568,11 @@ All structural. No API key, no model, no network.
 
 ---
 
-**Document Version**: 1.8
+**Document Version**: 1.9
 
-**Last Updated**: 2026-10-31
+**Last Updated**: 2026-12-19
+
+**Changes from 1.8**: The mid-tool-call refusal becomes a property of the target, declared by its profile: reasoning a target cannot replay in a tool loop is Refused only where that target requires it, which is Anthropic while thinking is on. Elsewhere it is lost as in any other position. The format is unchanged.
 
 **Changes from 1.7**: §7's ownership rule gains a condition: reasoning from a model that binds it to itself is Restructured, and annotated, on any other model, read from the message's existing `provenance.model`. The format is unchanged.
 

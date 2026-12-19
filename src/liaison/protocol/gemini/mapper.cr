@@ -85,7 +85,7 @@ module Liaison::Protocol::Gemini
       # These models reject `thinkingBudget: 0`, which is how `Disable` is
       # rendered, so the lowest rung is sent instead and recorded as
       # `Degraded`: the caller asked for no thinking and gets some.
-      if rendering.disable? && CANNOT_DISABLE_THINKING.includes?(model)
+      if rendering.disable? && CANNOT_DISABLE_THINKING.includes?(model.downcase)
         report.record(MPSH::Outcome::Degraded,
           "reasoning control: reasoning off not supported on #{model}, sent as the lowest rung instead")
         return {nil, REASONING_LEVELS[Reasoning::Effort::Low]}
@@ -160,7 +160,7 @@ module Liaison::Protocol::Gemini
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          rendered = thought(block, index, report)
+          rendered = thought(block, index, report, plan.nesting(index))
           parts << rendered if rendered
         in MPSH::ToolCallBlock
           rendered = function_call(block, index, report, ordinals)
@@ -208,7 +208,7 @@ module Liaison::Protocol::Gemini
                                   report : Capability::Report,
                                   pending : Array(Wire::Part),
                                   names : Hash(String, String)) : Wire::Part?
-      outcome = Capability::Resolver.outcome(block, profile)
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result as a functionResponse part",
         index, MPSH::BlockKind::ToolResult)
       return if outcome.lossy?
@@ -220,7 +220,11 @@ module Liaison::Protocol::Gemini
           text << nested.text
         else
           part = render(nested, index, report, Capability::Resolver::Nesting::InsideToolResult)
-          if part
+          case part
+          when Wire::TextPart
+            # A fallback is text, and stays in the result.
+            text << part.text
+          when Wire::Part
             pending << part
             text << COMPENSATION_PLACEHOLDER
           end
@@ -250,8 +254,9 @@ module Liaison::Protocol::Gemini
     end
 
     private def thought(block : MPSH::ReasoningBlock, index : Int32,
-                        report : Capability::Report) : Wire::Part?
-      outcome = Capability::Resolver.outcome(block, profile)
+                        report : Capability::Report,
+                        nesting : Capability::Resolver::Nesting) : Wire::Part?
+      outcome = Capability::Resolver.outcome(block, profile, nesting)
       report.record(outcome, "reasoning as a thought part", index, MPSH::BlockKind::Reasoning)
       return if outcome.lossy?
 

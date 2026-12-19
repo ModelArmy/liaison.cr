@@ -154,4 +154,91 @@ describe "Chat Completions round trip" do
       assistant.tool_calls.not_nil!.first.arguments.should contain("Kyoto")
     end
   end
+
+  describe "audio formats" do
+    mp3_session = Liaison::Fixtures.session(
+      Liaison::Fixtures.user(M::AudioBlock.new(Liaison::Fixtures.inline("audio/mpeg"))))
+
+    it "sends audio/mpeg as format mp3 and restores it" do
+      exported, _, request = round_trip(mp3_session)
+
+      request.to_json.should contain(%("format":"mp3"))
+      exported.messages.first.content.first.as(M::AudioBlock).media_type.should eq("audio/mpeg")
+    end
+
+    it "sends audio/wav as format wav and restores it" do
+      exported, _, request = round_trip(Liaison::Fixtures.audio_without_transcript)
+
+      request.to_json.should contain(%("format":"wav"))
+      exported.messages.first.content.last.as(M::AudioBlock).media_type.should eq("audio/wav")
+    end
+
+    it "refuses a media type with no format, even where the profile accepts it" do
+      media = Liaison::Protocol::ChatCompletions::PROFILE.accepted_media.dup
+      media[M::BlockKind::Audio] = Set{"audio/ogg"}
+      profile = C::Profile.new(Liaison::Protocol::ChatCompletions::NAME,
+        accepted_media: media, binary_form: C::BinaryForm::DataUri)
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(M::AudioBlock.new(Liaison::Fixtures.inline("audio/ogg"))))
+
+      expect_raises(C::RefusedError, /audio\/ogg/) do
+        Liaison::Protocol::ChatCompletions::Mapper.new(profile).map(session, "test-model")
+      end
+    end
+
+    it "refuses to export a format it does not declare" do
+      part = Liaison::Protocol::ChatCompletions::Wire::AudioPart.new("aGVsbG8=", "ogg").as(Liaison::Protocol::ChatCompletions::Wire::Part)
+
+      expect_raises(C::RefusedError, /ogg/) do
+        Liaison::Protocol::ChatCompletions::Exporter.new.export(Liaison::Protocol::ChatCompletions::Wire::Request.new("m", [Liaison::Protocol::ChatCompletions::Wire::Message.new("user", [part])]))
+      end
+    end
+  end
+
+  describe "several reasoning blocks in one message" do
+    it "joins them with a blank line in reasoning_content" do
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Is 91 prime?")),
+        Liaison::Fixtures.assistant(
+          M::ReasoningBlock.new("91 = 7 x 13"),
+          M::ReasoningBlock.new("so it is composite"),
+          Liaison::Fixtures.text("No.")))
+      _, _, request = round_trip(session)
+
+      request.messages.last.reasoning_content.should eq("91 = 7 x 13\n\nso it is composite")
+    end
+  end
+
+  # Only a destination that requires reasoning replayed in a tool loop refuses
+  # it there. This one cannot hold redacted reasoning, and loses it.
+  describe "reasoning in an open tool loop" do
+    it "degrades redacted reasoning rather than refusing it" do
+      request, report = Liaison::Protocol::ChatCompletions::Mapper.new
+        .map(Liaison::Fixtures.reasoning_mid_tool_call, "test-model", C::Policy::Lenient)
+
+      report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
+      request.messages.last.reasoning_content.should be_nil
+    end
+  end
+
+  # A fallback is text, which a text-only tool result can hold: it stays in
+  # the result rather than going out in a compensation carrier.
+  describe "a degraded block inside a tool result" do
+    it "keeps its fallback in the result" do
+      call = M::ToolCallBlock.new("mc_nested_degrade", "listen")
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Listen to it.")),
+        Liaison::Fixtures.assistant(call),
+        Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id,
+          Liaison::Fixtures.blocks(Liaison::Fixtures.text("heard:"),
+            M::AudioBlock.new(Liaison::Fixtures.inline("audio/ogg"), "the transcript")))))
+
+      request, report = Liaison::Protocol::ChatCompletions::Mapper.new
+        .map(session, "test-model", C::Policy::Lenient)
+
+      request.messages.last.role.should eq("tool")
+      request.messages.last.content.should eq("heard:\nthe transcript")
+      report.annotations.map(&.outcome).should_not contain(M::Outcome::Compensated)
+    end
+  end
 end

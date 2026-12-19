@@ -170,6 +170,15 @@ describe "turn segmentation" do
     completed.should be_empty
   end
 
+  it "finds the tool loop in the open turn only" do
+    messages = Liaison::Fixtures.reasoning_mid_tool_call.messages
+    M::Turns.tool_loop_indices(messages).should eq(Set{1})
+
+    closed = Liaison::Fixtures.reasoning_mid_tool_call
+    closed << Liaison::Fixtures.user(Liaison::Fixtures.text("Never mind."))
+    M::Turns.tool_loop_indices(closed.messages).should be_empty
+  end
+
   it "handles history that opens with an assistant message" do
     turns = M::Turns.segment(Liaison::Fixtures.assistant_first.messages)
     turns.first.first.should eq(0)

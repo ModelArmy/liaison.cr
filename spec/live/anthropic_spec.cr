@@ -28,6 +28,10 @@ private MODEL_FABLE_1 = "claude-fable-5-1"
 # Off by default: thinks only when `thinking: {type: adaptive}` is sent.
 private MODEL_SONNET_46 = "claude-sonnet-4-6"
 
+# Claude 5 models that think adaptively by default, beside `MODEL_OPUS`.
+private MODEL_SONNET_55 = "claude-sonnet-5-5"
+private MODEL_HAIKU_55  = "claude-haiku-5-5"
+
 # A question too involved to answer in a few visible lines, so adaptive
 # thinking declining is not a likely explanation for none.
 private PELL = "List every pair of positive integers (x, y) with x < 1000 and " \
@@ -40,8 +44,10 @@ private PELL = "List every pair of positive integers (x, y) with x < 1000 and " 
 # the real name would send the substitute the entry exists to make.
 private def unlisted_body(session : M::Session, model : String, options : Liaison::Options) : String
   adapter = Liaison::AnthropicAdapter.new
+  capped = Liaison::Options.new(options.tools, options.max_output_tokens || 256,
+    options.reasoning, options.tool_choice, options.reasoning_text)
   request, _ = P::Anthropic::Mapper.new(adapter.narrowed("unlisted"))
-    .map(session, "unlisted", max_tokens: 256, options: options)
+    .map(session, "unlisted", options: capped)
   body = request.to_json
   raise "model field not found" unless body.includes?(%("model":"unlisted"))
   body.sub(%("model":"unlisted"), %("model":"#{model}"))
@@ -145,12 +151,9 @@ private def unsigned_thinking_profile(adapter : Liaison::AnthropicAdapter) : C::
     server_executed: base.server_executed?,
     refusal_channel: base.refusal_channel?,
     can_synthesize_user_message: base.can_synthesize_user_message?,
-    alternation_required: base.alternation_required?,
-    first_message_must_be_user: base.first_message_must_be_user?,
-    system_placement: base.system_placement,
-    string_shorthand: base.string_shorthand?,
     reasoning_signature_required: false,
-    tool_call_signature_required: base.tool_call_signature_required?)
+    tool_call_signature_required: base.tool_call_signature_required?,
+    tool_loop_reasoning_required: base.tool_loop_reasoning_required?)
 end
 
 describe "Anthropic" do
@@ -178,7 +181,7 @@ describe "Anthropic" do
 
         adapter = Liaison::AnthropicAdapter.new
         request, report = P::Anthropic::Mapper.new(unsigned_thinking_profile(adapter))
-          .map(session, MODEL, max_tokens: 256)
+          .map(session, MODEL, options: Liaison::Options.new(max_output_tokens: 256))
         body = request.to_json
 
         # Checked before sending: if the block were dropped, this would be a
@@ -386,8 +389,7 @@ describe "Anthropic" do
 
         # The shape under test, checked from the same mapping `Client` uses.
         exchange = Liaison::AnthropicAdapter.new.prepare(session, MODEL,
-          C::Policy::Compensating, C::ReasoningRetention::All,
-          P::Anthropic::DEFAULT_MAX_TOKENS, options)
+          C::Policy::Compensating, C::ReasoningRetention::All, options)
         body = JSON.parse(exchange.body)
         body["tools"]?.should be_nil
         body["messages"][1]["content"][0]["type"].should eq "tool_use"
@@ -397,6 +399,45 @@ describe "Anthropic" do
         report.annotations.map(&.outcome).should_not contain(M::Outcome::Refused)
         reply.content.select(M::ToolCallBlock).should be_empty
         reply.content.select(M::TextBlock).should_not be_empty
+      end
+    end
+  end
+
+  # Whether `Profile#tool_loop_reasoning_required?` is true of this protocol.
+  # Anthropic documents that, with thinking on, the turn awaiting a tool
+  # result must start with its thinking block. A dropped block and one that
+  # never existed look the same on the wire, so each probe sends a loop begun
+  # with no reasoning at all, as a handoff from a non-reasoning protocol would,
+  # after checking from the mapped body that thinking is on.
+  #
+  # `claude-haiku-4-5`, with a budget, accepted it. The Claude 5 models get
+  # adaptive thinking by default and are probed in their own right. Each is
+  # skipped until recorded: `RECORD=1` cuts it, one call per model.
+  describe "a tool loop continued with thinking on" do
+    {
+      {MODEL, "anthropic_tool_loop_without_thinking",
+       Liaison::Options.new(tools: [weather_tool], max_output_tokens: 2048,
+         reasoning: Liaison::Reasoning::Budget.new(1024))},
+      {MODEL_OPUS, "anthropic_tool_loop_without_thinking_opus55",
+       Liaison::Options.new(tools: [weather_tool], max_output_tokens: 1024)},
+      {MODEL_SONNET_55, "anthropic_tool_loop_without_thinking_sonnet55",
+       Liaison::Options.new(tools: [weather_tool], max_output_tokens: 1024)},
+      {MODEL_HAIKU_55, "anthropic_tool_loop_without_thinking_haiku55",
+       Liaison::Options.new(tools: [weather_tool], max_output_tokens: 1024)},
+    }.each do |model, transcript, options|
+      it "is accepted on #{model} without the awaiting turn's thinking block" do
+        unless ENV["RECORD"]? || File.exists?("spec/transcripts/#{transcript}.json")
+          pending!("needs a recording")
+        end
+
+        exchange = Liaison::AnthropicAdapter.new("anthropic").prepare(paris_exchange, model,
+          C::Policy::Compensating, C::ReasoningRetention::All, options)
+        JSON.parse(exchange.body)["thinking"]["type"].as_s.should_not eq "disabled"
+
+        Wiretap.intercept(transcript) do
+          reply, _ = client.send(paris_exchange, model, options: options)
+          reply.content.should_not be_empty
+        end
       end
     end
   end

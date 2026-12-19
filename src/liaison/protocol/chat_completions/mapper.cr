@@ -139,7 +139,8 @@ module Liaison::Protocol::ChatCompletions
       parts = [] of Wire::Part
       calls = [] of Wire::ToolCall
       refusal : String? = nil
-      reasoning : String? = nil
+      # The field holds one string, so several blocks are joined.
+      reasoning = [] of String
 
       message.content.each do |block|
         case block
@@ -148,7 +149,7 @@ module Liaison::Protocol::ChatCompletions
           calls << rendered if rendered
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          reasoning = reasoning_text(block, index, report)
+          reasoning_text(block, index, report, plan.nesting(index)).try { |text| reasoning << text }
         in MPSH::RefusalBlock
           refusal = refusal_text(block, index, report, parts)
         in MPSH::TextBlock, MPSH::ImageBlock, MPSH::AudioBlock,
@@ -159,12 +160,12 @@ module Liaison::Protocol::ChatCompletions
       end
 
       content = parts.empty? ? nil : parts
-      return if content.nil? && calls.empty? && refusal.nil? && reasoning.nil?
+      return if content.nil? && calls.empty? && refusal.nil? && reasoning.empty?
 
       wire << Wire::Message.new("assistant", content,
         tool_calls: calls.empty? ? nil : calls,
         refusal: refusal,
-        reasoning_content: reasoning)
+        reasoning_content: reasoning.empty? ? nil : reasoning.join("\n\n"))
     end
 
     # A tool result here is a string. Non-text content is lifted into
@@ -172,7 +173,7 @@ module Liaison::Protocol::ChatCompletions
     private def tool_result_message(block : MPSH::ToolResultBlock, index : Int32,
                                     report : Capability::Report,
                                     pending : Array(Wire::Part)) : Wire::Message
-      outcome = Capability::Resolver.outcome(block, profile)
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result rendered as a role:tool message",
         index, MPSH::BlockKind::ToolResult)
 
@@ -183,7 +184,11 @@ module Liaison::Protocol::ChatCompletions
           text << nested.text
         else
           part = render(nested, index, report, Capability::Resolver::Nesting::InsideToolResult)
-          if part
+          case part
+          when Wire::TextPart
+            # A fallback is text, and stays in the result.
+            text << part.text
+          when Wire::Part
             pending << part
             text << COMPENSATION_PLACEHOLDER
           end
@@ -207,8 +212,9 @@ module Liaison::Protocol::ChatCompletions
     end
 
     private def reasoning_text(block : MPSH::ReasoningBlock, index : Int32,
-                               report : Capability::Report) : String?
-      outcome = Capability::Resolver.outcome(block, profile)
+                               report : Capability::Report,
+                               nesting : Capability::Resolver::Nesting) : String?
+      outcome = Capability::Resolver.outcome(block, profile, nesting)
       report.record(outcome, "reasoning carried as reasoning_content",
         index, MPSH::BlockKind::Reasoning)
       block.text
@@ -273,8 +279,10 @@ module Liaison::Protocol::ChatCompletions
       end
     end
 
+    # Raises `RefusedError` for a media type with no wire format.
     private def format_of(media_type : String) : String
-      media_type.split('/').last
+      AUDIO_FORMATS[media_type]? ||
+        raise Capability::RefusedError.new(NAME, "audio type #{media_type} has no input_audio format")
     end
   end
 end

@@ -15,98 +15,24 @@ outstanding belongs here, because nobody greps a codebase for open questions.
 ## MUST FIX
 
 Vulnerabilities (V) first, then correctness (C). Labels are stable: a fixed
-item is deleted, and the rest keep their numbers.
+item is deleted, and the rest keep their numbers; a new one takes the next.
 
-### C1. The mid-tool-call rule is never applied
+### C9. A tool loop with no reasoning, continued on Anthropic with thinking on
 
-`Resolver` refuses foreign reasoning between a tool call and its result
-(`Nesting::MidToolCall`), as the specification, the `DEVELOPMENT.md` diagram
-and the checklist all say. No mapper passes `MidToolCall`, so the rule never
-runs: Anthropic-signed reasoning in that position maps `Restructured` and is
-sent to Gemini and Responses under `Strict`. Where: the four mappers'
-reasoning paths; `Turns` already finds the unclosed turn.
+Anthropic documents that, while thinking is on, the assistant turn awaiting a
+tool result must start with its thinking block. A loop begun on a protocol or
+model that produced no reasoning has no block there at all, so `Resolver` has
+nothing to refuse and the shard sends a request Anthropic says it rejects.
+Thinking is on for every Claude 5 model, which always gets adaptive thinking,
+so this covers any tool loop handed to Claude 5 part-way through: the
+shard's defining move, at its most likely moment.
 
-**Open: enforce it, or drop it from the specification.** Enforcing it makes
-some cross-provider handoffs of a tool loop refuse that currently go through.
-No recording shows the rule is wrong, so the lean is to enforce. Reproduced by
-a scratch spec.
-
-### C2. A degraded block inside a tool result drops the whole result
-
-Under `Lenient` only, since `Degraded` exceeds the default `Compensating`.
-But `Lenient` is what a caller picks to hand a tool-using session to a
-stricter target, which is this shard's defining move.
-
-Anthropic and Gemini return nothing for a tool result once `Resolver` reports
-it lossy, which it does when one nested block degrades, text included. A
-result holding text and an audio clip with a transcript vanished entirely on
-Anthropic, its message was emptied and removed, and the `tool_use` went
-unanswered. Gemini's `function_response` has the same early return; it is
-unreproduced only because Gemini accepts the audio.
-
-The decision already taken for a *degraded call* points the way: `Resolver`
-keeps the result, the Gemini mapper names it after its call, and two
-recordings show Gemini accepts the orphan. A degraded *block* should cost that
-block, not the result around it. Where: each mapper's tool-result method.
-Fix: render the result, and let each nested block degrade (to its
-`text_fallback`) or drop on its own.
-
-Still unrecorded: whether Anthropic and the OpenAI pair accept a result whose
-call was degraded, as Gemini does. Chat Completions and Responses already send
-one; Anthropic would once its call can degrade. Reproduced by a scratch spec
-for Anthropic.
-
-### C3. `audio/mpeg` is sent with format `mpeg`
-
-Both OpenAI protocols derive `input_audio.format` from the media type's
-subtype, so MP3 goes out as `"mpeg"`. OpenAI's documented values are `wav`
-and `mp3`, from memory rather than a recording. Export reverses it to
-`audio/mp3`, which is not a registered media type. Where: `format_of` in both
-OpenAI mappers; `part_to_block` in both exporters. Fix: a two-way table, and
-`RefusedError` for a media type outside it. Output reproduced; the spelling
-needs a recording to confirm.
-
-### C4. `Repair.repair!` deletes messages that annotations point at by index
-
-`Annotation#message_index` is a position in `Session#messages`. `repair!`
-removes the messages it empties, so every later annotation then points one
-message too far, or past the end. Where: `src/liaison/mpsh/repair.cr`.
-Fix: shift and drop annotations in the same pass. Reproduced by a scratch
-spec.
-
-### C5. `Client#send(max_tokens:)` is ignored on three protocols
-
-`Client` fills `max_tokens` from the argument or the provider's default and
-passes it to every adapter; only the Anthropic mapper reads it. A caller
-capping a local model through `send` gets no cap and no annotation.
-`Options#max_output_tokens` works everywhere. Where: `src/liaison/client.cr`,
-`send`; the three other adapters. Fix: make `Options#max_output_tokens` the
-one knob and keep Anthropic's required default inside its adapter, or apply
-`max_tokens` as the fallback everywhere. Predicted by reading.
-
-### C6. Four `Profile` fields drive nothing
-
-`string_shorthand` is read nowhere. `alternation_required`,
-`first_message_must_be_user` and `system_placement` are read only by
-`Structural.required`, which nothing in `src/` calls and which predicts half
-the structural adaptations: never `DropEmptyMessage`,
-`DeferCompensationCarrier` or `CollapseAdjacentToolResults`. The mappers
-hard-code the behaviour these fields describe, so the documented remedy for a
-misbehaving provider, "fix its `Profile`", does nothing for them. Where:
-`capability/profile.cr`, `capability/structural.cr`, the four
-`capabilities.cr`. Fix: delete the four fields and `Structural.required`,
-letting each mapper be the declaration; or make the mappers consult them.
-The first is smaller and honest about what the code does. Checked by grep.
-
-### C7. Small inconsistencies
-
-- **Gemini's `CANNOT_DISABLE_THINKING` check is case-sensitive**
-  (`includes?(model)`); Anthropic's and `Catalog`'s downcase. Fix: downcase.
-- **Chat Completions keeps only the last reasoning block** of an assistant
-  message: `map_assistant` assigns rather than appends. Fix: join them, as the
-  field holds one string.
-
-Predicted by reading.
+Predicted from Anthropic's documentation; `spec/live/anthropic_spec.cr` holds
+the probe, skipped until recorded. **Open: what to do once it is confirmed.**
+Turning thinking off for that request is a recorded loss of the caller's
+reasoning control, but Opus 5.5 and Fable reject `thinking: disabled`. Refusing
+before sending is honest and stops the handoff. Which is right may differ by
+model.
 
 ---
 
@@ -157,7 +83,7 @@ A new field needs four edits, and a copy that misses one silently resets it to
 its default on every narrowed provider. Where:
 `src/liaison/capability/profile.cr`. Fix: one private `copy` taking named
 overrides, which the three methods call; or make `Profile` a struct and use
-Crystal's `copy_with`. Do it after C6, which may remove four of the fields.
+Crystal's `copy_with`.
 
 ### `Provider.for` and `for_azure` still repeat each other
 

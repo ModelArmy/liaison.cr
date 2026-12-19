@@ -67,6 +67,12 @@ Plain text, short:
 
 ## Lessons from earlier tasks
 
+- **Check the base before starting.** When the brief names a branch or
+  commit, run `git log --oneline -1` first and stop if it does not match: an
+  isolated worktree can start from the default branch rather than the one the
+  work is on. If this file is missing from your tree, that is the same
+  symptom.
+
 - **Say how each new spec was shown to fail without the change.** Where it
   cannot compile without it (a new argument, a new type), that is the
   evidence; say so. "Not checked" leaves the reviewer to do it.

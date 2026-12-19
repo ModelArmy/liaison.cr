@@ -13,7 +13,8 @@ module Liaison::Capability
     enum Nesting
       TopLevel
       InsideToolResult
-      # Between a tool call and its result, within an unclosed turn.
+      # In the open turn's tool loop: an assistant message holding a tool call
+      # whose result the turn is still working through.
       MidToolCall
     end
 
@@ -45,8 +46,9 @@ module Liaison::Capability
     # Reasoning that belongs to the target is `Exact`. Foreign reasoning is
     # `Restructured`, not a loss: MPSH keeps the block and namespacing sheds
     # the payload. As `Degraded` it would make `Strict` refuse every
-    # cross-provider handoff of a reasoning session. Mid-tool-call it is
-    # `Refused`, since some providers require it replayed unmodified there.
+    # cross-provider handoff of a reasoning session. Mid-tool-call, on a
+    # profile with `tool_loop_reasoning_required`, reasoning it cannot replay
+    # is `Refused` instead, since sending the loop without it is rejected.
     # Reasoning the target owns but whose producer binds it to itself is
     # `Restructured` on any other model, mid-tool-call too: it is still sent,
     # and the target ignores rather than rejects it.
@@ -55,25 +57,25 @@ module Liaison::Capability
                                   target : String?) : MPSH::Outcome
       # Ownership is not enough: with nowhere to put reasoning in a request,
       # nothing can be replayed.
-      return degrade_or_refuse(nesting) if profile.reasoning.none?
+      return degrade_or_refuse(nesting, profile) if profile.reasoning.none?
 
       # Where the native form needs a vendor-issued payload, text alone will not
       # do even when `own?` holds: empty metadata is exactly what reasoning with
       # nothing to replay looks like.
       if profile.reasoning_signature_required? && !replayable?(block, profile)
-        return degrade_or_refuse(nesting)
+        return degrade_or_refuse(nesting, profile)
       end
 
       # A message-level field carries text only, and redacted reasoning has
       # none; its content is in `provider_metadata`.
       if block.redacted? && block.text.nil? && profile.reasoning.field?
-        return degrade_or_refuse(nesting)
+        return degrade_or_refuse(nesting, profile)
       end
 
       if own?(block, profile)
         return rebound?(producer, target) ? MPSH::Outcome::Restructured : MPSH::Outcome::Exact
       end
-      nesting.mid_tool_call? ? MPSH::Outcome::Refused : MPSH::Outcome::Restructured
+      required_here?(nesting, profile) ? MPSH::Outcome::Refused : MPSH::Outcome::Restructured
     end
 
     # Whether reasoning goes from a model that binds it to a different model,
@@ -83,11 +85,15 @@ module Liaison::Capability
       Catalog.reasoning_model_bound?(producer) && producer.downcase != target.downcase
     end
 
-    # For reasoning this wire cannot carry: a recorded loss, except mid-tool-
-    # call, where some providers require the item replayed unmodified and
-    # dropping it breaks the turn.
-    private def degrade_or_refuse(nesting : Nesting) : MPSH::Outcome
-      nesting.mid_tool_call? ? MPSH::Outcome::Refused : MPSH::Outcome::Degraded
+    # For reasoning this wire cannot carry: a recorded loss, except where the
+    # target requires it replayed in a tool loop and dropping it breaks the
+    # request.
+    private def degrade_or_refuse(nesting : Nesting, profile : Profile) : MPSH::Outcome
+      required_here?(nesting, profile) ? MPSH::Outcome::Refused : MPSH::Outcome::Degraded
+    end
+
+    private def required_here?(nesting : Nesting, profile : Profile) : Bool
+      nesting.mid_tool_call? && profile.tool_loop_reasoning_required?
     end
 
     # Whether a block belongs to the target: it carries the target's
@@ -167,17 +173,26 @@ module Liaison::Capability
     end
 
     private def tool_result_outcome(block : MPSH::ToolResultBlock, profile : Profile) : MPSH::Outcome
-      return MPSH::Outcome::Refused if profile.tool_results.none?
-      if block.server_executed?
-        return MPSH::Outcome::Degraded unless profile.server_executed? && own?(block, profile)
-      end
+      worst = frame_outcome(block, profile)
+      return worst if worst.lossy?
 
-      worst = profile.tool_results.blocks? ? MPSH::Outcome::Exact : MPSH::Outcome::Restructured
       block.content.each do |nested|
         nested_outcome = outcome(nested, profile, Nesting::InsideToolResult)
         worst = nested_outcome if nested_outcome > worst
       end
       worst
+    end
+
+    # A tool result's own outcome, leaving out its contents: whether the result
+    # can be sent at all, and in what form. A mapper sends the result unless
+    # this is lossy, and each block inside it then takes its own outcome.
+    def frame_outcome(block : MPSH::ToolResultBlock, profile : Profile) : MPSH::Outcome
+      return MPSH::Outcome::Refused if profile.tool_results.none?
+      if block.server_executed?
+        return MPSH::Outcome::Degraded unless profile.server_executed? && own?(block, profile)
+      end
+
+      profile.tool_results.blocks? ? MPSH::Outcome::Exact : MPSH::Outcome::Restructured
     end
 
     # The outcome of each block in a representative set, labelled by kind and

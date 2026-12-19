@@ -70,11 +70,9 @@ module Liaison::Protocol::Gemini
     tool_results: Capability::ToolResultForm::TextOnly,
     server_executed: true,
     refusal_channel: false,
-    can_synthesize_user_message: true,
-    system_placement: Capability::SystemPlacement::Structured,
     # `tool_call_signature_required` is left false: Gemini 3 requires signed
     # calls and 2.5 does not, so `Catalog::SIGNED_TOOL_CALLS` sets it per
     # model.
-    string_shorthand: false
+    can_synthesize_user_message: true
   )
 end

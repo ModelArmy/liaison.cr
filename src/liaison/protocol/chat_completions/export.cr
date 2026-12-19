@@ -177,7 +177,7 @@ module Liaison::Protocol::ChatCompletions
         MPSH::ImageBlock.new(MPSH::InlinePayload.new(base64, media_type, byte_size(base64)))
       when Wire::AudioPart
         MPSH::AudioBlock.new(
-          MPSH::InlinePayload.new(part.base64, "audio/#{part.format}", byte_size(part.base64)))
+          MPSH::InlinePayload.new(part.base64, audio_media_type(part.format), byte_size(part.base64)))
       when Wire::FilePart
         MPSH::DocumentBlock.new(
           MPSH::InlinePayload.new(part.base64, "application/pdf", byte_size(part.base64)),
@@ -206,6 +206,12 @@ module Liaison::Protocol::ChatCompletions
       in Array(Wire::Part) then body.compact_map { |part| part.as?(Wire::TextPart).try &.text }.join("\n")
       in Nil               then ""
       end
+    end
+
+    # Raises `RefusedError` for a format the protocol does not declare.
+    private def audio_media_type(format : String) : String
+      AUDIO_FORMATS.key_for?(format) ||
+        raise Capability::RefusedError.new(NAME, "input_audio format #{format} is not supported")
     end
 
     private def byte_size(base64 : String) : Int64

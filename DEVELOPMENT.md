@@ -394,8 +394,9 @@ flowchart TD
 ```
 
 Reasoning is the branch where ownership matters. Every path that cannot carry
-the block ends the same way: `Degraded`, or `Refused` between a tool call and its
-result, where some providers require the item replayed unmodified.
+the block ends the same way: `Degraded`, or `Refused` in an open tool loop on a
+target that requires the reasoning replayed there (`tool_loop_reasoning_required`,
+Anthropic while thinking is on).
 
 ```mermaid
 ---
@@ -411,11 +412,11 @@ flowchart TD
     RED -->|yes| LOST
     RED -->|no| OWN{{"Own metadata,<br/>or none at all?"}}
     OWN -->|yes| X1["Exact"]
-    OWN -->|no| MID1{{"Mid tool call?"}}
+    OWN -->|no| MID1{{"Mid tool call, and<br/>the target requires it?"}}
     MID1 -->|no| X2["Restructured<br/>payload shed by namespacing"]
     MID1 -->|yes| X5["Refused"]
 
-    LOST --> MID2{{"Mid tool call?"}}
+    LOST --> MID2{{"Mid tool call, and<br/>the target requires it?"}}
     MID2 -->|no| X4["Degraded"]
     MID2 -->|yes| X5
 

@@ -237,4 +237,25 @@ describe "Gemini round trip" do
       end
     end
   end
+
+  # As on Anthropic: a block inside a tool result that this protocol cannot
+  # take costs that block, not the result around it.
+  describe "a degraded block inside a tool result" do
+    it "keeps the result, with the block replaced by its fallback" do
+      call = M::ToolCallBlock.new("mc_nested_degrade", "fetch")
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Fetch it.")),
+        Liaison::Fixtures.assistant(call),
+        Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id,
+          Liaison::Fixtures.blocks(Liaison::Fixtures.text("fetched:"), M::DocumentBlock.new(Liaison::Fixtures.inline("application/msword"), "notes.doc", "the notes")))))
+
+      request, report = P::Gemini::Mapper.new.map(session, "gemini-2.5-flash", C::Policy::Lenient)
+      body = request.to_json
+
+      response = request.contents.last.parts.first.as(P::Gemini::Wire::FunctionResponsePart)
+      JSON.parse(response.response)["output"].as_s.should eq("fetched:\nthe notes")
+      request.contents.size.should eq(3)
+      report.annotations.select(&.outcome.degraded?).map(&.block_kind).should eq([M::BlockKind::Document])
+    end
+  end
 end

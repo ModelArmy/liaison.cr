@@ -156,6 +156,63 @@ describe "Anthropic round trip" do
     end
   end
 
+  # With thinking on, the turn awaiting a tool result must carry its thinking
+  # block, so reasoning there that cannot be replayed is refused under any
+  # policy. With thinking off it is an ordinary loss.
+  describe "reasoning in an open tool loop" do
+    loop_with = ->(reasoning : M::ReasoningBlock) do
+      call = M::ToolCallBlock.new("mc_loop_weather", "get_weather", M::Object{"city" => "Kyoto".as(M::Value)})
+      Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("What's the weather in Kyoto?")),
+        Liaison::Fixtures.assistant(reasoning, call),
+        Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id, Liaison::Fixtures.blocks(Liaison::Fixtures.text("18C")))))
+    end
+    unsigned = M::ReasoningBlock.new("Look it up.")
+    effort = Liaison::Options.new(reasoning: Liaison::Reasoning::Effort::Low)
+    # Narrowed for the model, as `Client` maps.
+    mapper = ->(model : String) { P::Anthropic::Mapper.new(Liaison::AnthropicAdapter.new.narrowed(model)) }
+
+    it "is refused where the model thinks by default" do
+      expect_raises(C::RefusedError, /thinking block/) do
+        mapper.call("claude-opus-5-5").map(loop_with.call(unsigned), "claude-opus-5-5", C::Policy::Lenient)
+      end
+    end
+
+    it "is refused where the request asks for thinking" do
+      expect_raises(C::RefusedError, /thinking block/) do
+        mapper.call("claude-sonnet-4-6").map(loop_with.call(unsigned), "claude-sonnet-4-6", C::Policy::Lenient,
+          options: effort)
+      end
+    end
+
+    it "degrades where the request does not think" do
+      request, report = mapper.call("claude-sonnet-4-6").map(loop_with.call(unsigned), "claude-sonnet-4-6",
+        C::Policy::Lenient)
+
+      report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
+      request.to_json.should_not contain(%("type":"thinking"))
+    end
+
+    it "replays the model's own signed reasoning" do
+      signed = M::ReasoningBlock.new("Look it up.")
+      signed.put_meta("anthropic", "signature", "EqQBCkYIARgCIkB")
+      request, report = mapper.call("claude-opus-5-5").map(loop_with.call(signed), "claude-opus-5-5",
+        C::Policy::Strict)
+
+      report.annotations.map(&.outcome).should_not contain(M::Outcome::Degraded)
+      request.to_json.should contain(%("signature":"EqQBCkYIARgCIkB"))
+    end
+
+    it "degrades reasoning from a turn that is already complete" do
+      session = loop_with.call(unsigned)
+      session << Liaison::Fixtures.assistant(Liaison::Fixtures.text("18C in Kyoto."))
+      session << Liaison::Fixtures.user(Liaison::Fixtures.text("Thanks."))
+
+      _, report = mapper.call("claude-opus-5-5").map(session, "claude-opus-5-5", C::Policy::Lenient)
+      report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
+    end
+  end
+
   # Provider-run tools are a distinct block type here — `server_tool_use` and a
   # tool-specific result — rather than a flag on an ordinary call. That
   # agreement with MPSH's own categorisation is why the flag survives here and
@@ -285,6 +342,27 @@ describe "Anthropic round trip" do
 
       report.annotations.map(&.outcome).should contain(M::Outcome::Degraded)
       found.map(&.change).should contain(Conformance::Change::BlockCount)
+    end
+  end
+
+  # A block inside a tool result that this protocol cannot take costs that
+  # block, not the result around it: the call keeps its answer.
+  describe "a degraded block inside a tool result" do
+    it "keeps the result, with the block replaced by its fallback" do
+      call = M::ToolCallBlock.new("mc_nested_degrade", "fetch")
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Fetch it.")),
+        Liaison::Fixtures.assistant(call),
+        Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id,
+          Liaison::Fixtures.blocks(Liaison::Fixtures.text("fetched:"), M::AudioBlock.new(Liaison::Fixtures.inline("audio/wav"), "the transcript")))))
+
+      request, report = P::Anthropic::Mapper.new.map(session, "claude-haiku-4-5", C::Policy::Lenient)
+      body = request.to_json
+
+      body.should contain(%("type":"tool_result"))
+      body.should contain("fetched:")
+      body.should contain("the transcript")
+      report.annotations.select(&.outcome.degraded?).map(&.block_kind).should eq([M::BlockKind::Audio])
     end
   end
 end

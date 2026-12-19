@@ -163,7 +163,7 @@ describe "Azure OpenAI" do
         # The mapper's body with its own summary and `include` removed, so the
         # pair records the API and not the mapper, which now asks for both.
         mapped = JSON.parse(adapter.prepare(session, DEPLOYMENT, C::Policy::Lenient,
-          C::ReasoningRetention::All, 4096, options).body).as_h
+          C::ReasoningRetention::All, options).body).as_h
         mapped.delete("include")
         mapped["reasoning"] = JSON::Any.new(mapped["reasoning"].as_h.reject("summary"))
         as_sent = mapped.to_json

@@ -1,4 +1,5 @@
 require "../mpsh/turns"
+require "./resolver"
 
 module Liaison::Capability
   # Which past reasoning blocks the caller wants replayed: a playback
@@ -34,12 +35,19 @@ module Liaison::Capability
       getter dropped : Int32
       getter retain : Set(Int32)
 
-      def initialize(@retain : Set(Int32), @dropped : Int32)
+      def initialize(@retain : Set(Int32), @dropped : Int32,
+                     @tool_loop : Set(Int32) = Set(Int32).new)
       end
 
       # Reasoning blocks in this message survive playback.
       def retain?(message_index : Int32) : Bool
         @retain.includes?(message_index)
+      end
+
+      # Where this message's reasoning sits, for `Resolver`: `MidToolCall` in
+      # the open turn's tool loop, `TopLevel` elsewhere.
+      def nesting(message_index : Int32) : Resolver::Nesting
+        @tool_loop.includes?(message_index) ? Resolver::Nesting::MidToolCall : Resolver::Nesting::TopLevel
       end
     end
 
@@ -57,7 +65,7 @@ module Liaison::Capability
         end
       end
 
-      Plan.new(retain, dropped)
+      Plan.new(retain, dropped, MPSH::Turns.tool_loop_indices(messages))
     end
   end
 end

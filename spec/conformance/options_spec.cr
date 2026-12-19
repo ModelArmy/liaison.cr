@@ -34,7 +34,7 @@ private def body(protocol : Liaison::ProtocolKind, options : Liaison::Options) :
             end
 
   exchange = adapter.prepare(asked, "test-model", C::Policy::Compensating,
-    C::ReasoningRetention::All, 4096, options)
+    C::ReasoningRetention::All, options)
   JSON.parse(exchange.body)
 end
 
@@ -156,12 +156,10 @@ describe "request options" do
       body(Liaison::ProtocolKind::Anthropic, options)["max_tokens"].as_i.should eq 4096
     end
 
-    # The positional `max_tokens` predates options on this protocol, so it
-    # remains the fallback rather than becoming a second way to say the same
-    # thing.
-    it "lets options override Anthropic's positional default" do
+    # Anthropic requires a cap and has a default; the options' cap replaces it.
+    it "lets options replace Anthropic's default" do
       exchange = Liaison::AnthropicAdapter.new.prepare(asked, "test-model",
-        C::Policy::Compensating, C::ReasoningRetention::All, 4096,
+        C::Policy::Compensating, C::ReasoningRetention::All,
         Liaison::Options.new(max_output_tokens: 128))
 
       JSON.parse(exchange.body)["max_tokens"].as_i.should eq 128

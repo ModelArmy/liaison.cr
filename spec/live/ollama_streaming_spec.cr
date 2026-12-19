@@ -69,7 +69,6 @@ private def assembled : Liaison::Protocol::Responses::Assembler
   exchange = provider.adapter.prepare_stream(asked, MODEL,
     Liaison::Capability::Policy::Compensating,
     Liaison::Capability::ReasoningRetention::All,
-    provider.default_max_tokens,
     CAP).should_not be_nil
 
   assembler = exchange.assembler.as(Liaison::Protocol::Responses::Assembler)

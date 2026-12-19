@@ -138,4 +138,59 @@ describe "MPSH::Repair" do
     M::Repair.sendable?(restored).should be_true
     restored.messages.last.ending.should eq(M::Ending::Interrupted)
   end
+
+  describe "annotations" do
+    note = ->(index : Int32?, detail : String) do
+      M::Annotation.new(M::Outcome::Degraded, "p", detail, index)
+    end
+
+    emptied_call = -> do
+      reply = M::Message.new(M::Role::Assistant,
+        Liaison::Fixtures.blocks(M::ToolCallBlock.new("mc_repair_weather", "get_weather", args)))
+      reply.ending = M::Ending::Interrupted
+      reply
+    end
+
+    it "drops those on a removed message and shifts the later ones down" do
+      session = Liaison::Fixtures.single_user_turn
+      session << emptied_call.call
+      session << Liaison::Fixtures.user(Liaison::Fixtures.text("Again"))
+      session << emptied_call.call
+      session << Liaison::Fixtures.user(Liaison::Fixtures.text("Once more"))
+      [note.call(0, "first"), note.call(1, "gone"), note.call(2, "second"),
+       note.call(3, "gone too"), note.call(4, "last"), note.call(nil, "general")]
+        .each { |n| session.annotations << n }
+
+      M::Repair.repair!(session).should be_true
+
+      session.annotations.map { |n| {n.detail, n.message_index} }.should eq([
+        {"first", 0}, {"second", 1}, {"last", 2}, {"general", nil},
+      ])
+    end
+
+    it "keeps the other fields of a shifted annotation" do
+      session = Liaison::Fixtures.single_user_turn
+      session << emptied_call.call
+      session << Liaison::Fixtures.user(Liaison::Fixtures.text("Again"))
+      original = M::Annotation.new(M::Outcome::Compensated, "openai", "detail", 2, M::BlockKind::Image)
+      session.annotations << original
+
+      M::Repair.repair!(session)
+
+      shifted = session.annotations.first
+      {shifted.outcome, shifted.provider, shifted.detail, shifted.block_kind, shifted.at}
+        .should eq({original.outcome, original.provider, original.detail, original.block_kind, original.at})
+      shifted.message_index.should eq(1)
+    end
+
+    it "leaves them alone when nothing was removed" do
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Hello")),
+        Liaison::Fixtures.empty_user)
+      session.annotations << note.call(1, "kept")
+
+      M::Repair.repair!(session).should be_false
+      session.annotations.map(&.message_index).should eq([1])
+    end
+  end
 end

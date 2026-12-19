@@ -31,7 +31,6 @@ module Liaison::Protocol::Anthropic
     def map(session : MPSH::Session, model : String,
             policy : Capability::Policy = Capability::Policy::Compensating,
             retention : Capability::ReasoningRetention = Capability::ReasoningRetention::All,
-            max_tokens : Int32 = DEFAULT_MAX_TOKENS,
             options : Options = Options.new) : {Wire::Request, Capability::Report}
       report = Capability::Report.new(NAME, policy)
       plan = Capability::Retention.plan(session.messages, retention)
@@ -42,16 +41,17 @@ module Liaison::Protocol::Anthropic
           Capability::Structural::Adaptation::MoveSystemPrompt), "system prompt to the system parameter")
       end
 
+      # This protocol requires a cap, so one is sent even where none is asked.
+      cap = options.max_output_tokens || DEFAULT_MAX_TOKENS
+      budget, effort, disabled = reasoning(options, model, cap, report)
+      display = adaptive_display(options, model, budget, effort, disabled)
+      thinking = !disabled && !!(budget || effort || display)
+
       rendered = session.messages.map_with_index do |message, index|
-        Wire::Message.new(role_of(message), blocks_for(message, index, report, plan, model))
+        Wire::Message.new(role_of(message), blocks_for(message, index, report, plan, model, thinking))
       end
 
       messages = normalize(rendered, report)
-      # `options.max_output_tokens` wins; the positional `max_tokens` is the
-      # fallback this protocol requires.
-      cap = options.max_output_tokens || max_tokens
-      budget, effort, disabled = reasoning(options, model, cap, report)
-      display = adaptive_display(options, model, budget, effort, disabled)
 
       {Wire::Request.new(model, messages, cap,
         session.system_prompt, declarations(options),
@@ -192,14 +192,16 @@ module Liaison::Protocol::Anthropic
     private def blocks_for(message : MPSH::Message, index : Int32,
                            report : Capability::Report,
                            plan : Capability::Retention::Plan,
-                           model : String) : Array(Wire::Block)
+                           model : String, thinking : Bool) : Array(Wire::Block)
       blocks = [] of Wire::Block
 
       message.content.each do |block|
         case block
         in MPSH::ReasoningBlock
           next unless plan.retain?(index)
-          rendered = thinking(block, index, report, message.provenance.try(&.model), model)
+          # The loop's reasoning is required only while this request thinks.
+          nesting = thinking ? plan.nesting(index) : Capability::Resolver::Nesting::TopLevel
+          rendered = thinking(block, index, report, nesting, message.provenance.try(&.model), model)
           blocks << rendered if rendered
         in MPSH::ToolCallBlock
           rendered = tool_use(block, index, report)
@@ -223,7 +225,7 @@ module Liaison::Protocol::Anthropic
     # and no synthesized message.
     private def tool_result(block : MPSH::ToolResultBlock, index : Int32,
                             report : Capability::Report) : Wire::Block?
-      outcome = Capability::Resolver.outcome(block, profile)
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result with nested content",
         index, MPSH::BlockKind::ToolResult)
       return if outcome.lossy?
@@ -267,9 +269,9 @@ module Liaison::Protocol::Anthropic
     # read it, for reasoning only its producer can use.
     private def thinking(block : MPSH::ReasoningBlock, index : Int32,
                          report : Capability::Report,
+                         nesting : Capability::Resolver::Nesting,
                          producer : String?, target : String) : Wire::Block?
-      outcome = Capability::Resolver.outcome(block, profile,
-        Capability::Resolver::Nesting::TopLevel, producer, target)
+      outcome = Capability::Resolver.outcome(block, profile, nesting, producer, target)
       if outcome.restructured? && Capability::Resolver.rebound?(producer, target)
         report.record(outcome, "reasoning by #{producer}, which #{target} ignores",
           index, MPSH::BlockKind::Reasoning, note: true)

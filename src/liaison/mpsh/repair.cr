@@ -41,7 +41,9 @@ module Liaison::MPSH
 
     # Repairs a session in place, returning whether anything changed. For
     # archives written before repair ran. Removes only messages it emptied; a
-    # message that arrived empty is left as it was.
+    # message that arrived empty is left as it was. Annotations on a removed
+    # message are dropped, and each later one is re-pointed at its message's
+    # new position.
     def repair!(session : Session) : Bool
       emptied = [] of Int32
       changed = false
@@ -57,7 +59,29 @@ module Liaison::MPSH
       end
 
       emptied.reverse_each { |index| session.messages.delete_at(index) }
+      reindex_annotations(session, emptied)
       changed
+    end
+
+    # `emptied` is ascending. Annotations without a `message_index` stay as
+    # they are.
+    private def reindex_annotations(session : Session, emptied : Array(Int32)) : Nil
+      return if emptied.empty?
+
+      kept = [] of Annotation
+      session.annotations.each do |note|
+        index = note.message_index
+        if index.nil?
+          kept << note
+        elsif !emptied.includes?(index)
+          kept << shifted(note, index - emptied.count { |gone| gone < index })
+        end
+      end
+      session.annotations.replace(kept)
+    end
+
+    private def shifted(note : Annotation, index : Int32) : Annotation
+      Annotation.new(note.outcome, note.provider, note.detail, index, note.block_kind, note.at)
     end
 
     # Whether every tool call has a result in the session, server-executed

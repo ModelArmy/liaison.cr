@@ -4,6 +4,11 @@ module Liaison::Protocol::ChatCompletions
   METADATA_KEY = "openai"
   NAME         = "openai.chat_completions"
 
+  # The `input_audio.format` the wire uses for each accepted audio media
+  # type. Read both ways: the mapper looks up the format, the exporter the
+  # media type.
+  AUDIO_FORMATS = {"audio/wav" => "wav", "audio/mpeg" => "mp3"}
+
   # Declared capabilities, confirmed against provider docs and expected to
   # drift; re-check them first when something behaves oddly. Binary content
   # is fused into a `data:` URI, and a tool result is a string, so an
@@ -33,10 +38,6 @@ module Liaison::Protocol::ChatCompletions
     reasoning_unit: Capability::ReasoningUnit::Effort,
     server_executed: false,
     refusal_channel: true,
-    can_synthesize_user_message: true,
-    alternation_required: false,
-    first_message_must_be_user: false,
-    system_placement: Capability::SystemPlacement::InMessages,
-    string_shorthand: true
+    can_synthesize_user_message: true
   )
 end
