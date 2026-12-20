@@ -115,6 +115,22 @@ We target the stateless mode. Three reasons, in order of weight:
 
 When handles arrive they live in a provider binding, never in the profile.
 
+### Nothing is stored, unless asked
+
+Stateless use still leaves a copy behind by default: OpenAI keeps every
+Responses request and reply unless told `store: false`, and Azure reports a
+30-day retention on each (`x-ms-aoai-configured-data-retention-days`). A
+session kept and replayed here gains nothing from that copy, and a caller with
+privacy constraints would not expect it, so every request sends `store: false`.
+`Provider.for(..., store: true)` keeps the provider's default, for a deployment
+that wants it.
+
+With nothing stored, a reasoning item is replayed by its `encrypted_content`
+alone, and the mapper leaves its `id` out, since it names nothing the provider
+kept. `spec/live/azure_spec.cr` records Azure accepting the replay both
+without the id and with it, so the omission is a choice there, not a
+requirement. OpenAI's own endpoint is unrecorded.
+
 ## Azure
 
 Same wire shape as plain OpenAI Responses — nothing in this document changes.

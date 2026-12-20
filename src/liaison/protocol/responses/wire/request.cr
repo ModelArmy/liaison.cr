@@ -238,6 +238,9 @@ module Liaison::Protocol::Responses
       getter? include_encrypted_reasoning : Bool
       # A bare string at the top level, as on Chat Completions.
       getter tool_choice : String?
+      # Whether the provider keeps the request and its reply. Always sent, since
+      # OpenAI's default is to keep them.
+      getter? store : Bool
       # Asks for a frame stream. Set by the adapter through `with_stream`, not
       # by the mapper: streaming is about the call, not the session.
       getter? stream : Bool
@@ -249,7 +252,8 @@ module Liaison::Protocol::Responses
                      @tool_choice : String? = nil,
                      @stream : Bool = false,
                      @reasoning_summary : String? = nil,
-                     @include_encrypted_reasoning : Bool = false)
+                     @include_encrypted_reasoning : Bool = false,
+                     @store : Bool = false)
       end
 
       # The same request, streamed. A copy rather than a setter, since a setter
@@ -257,12 +261,13 @@ module Liaison::Protocol::Responses
       def with_stream(value : Bool) : Request
         Request.new(@model, @input, @instructions, @tools,
           @max_output_tokens, @reasoning_effort, @tool_choice, value,
-          @reasoning_summary, @include_encrypted_reasoning)
+          @reasoning_summary, @include_encrypted_reasoning, @store)
       end
 
       def to_json(json : JSON::Builder)
         json.object do
           json.field "model", @model
+          json.field "store", @store
           if text = @instructions
             json.field "instructions", text
           end

@@ -17,12 +17,19 @@ module Liaison::Protocol::Responses
 
   # MPSH view in, request body out. A tool call is an item, close to MPSH's
   # block form, so nothing is hoisted.
+  #
+  # `store` lets the provider keep each request and reply. Off by default,
+  # since the session is kept here and replayed in full. While it is off, a
+  # reasoning item is replayed by its encrypted payload alone, without an id
+  # that names nothing the provider kept.
   class Mapper
     getter profile : Capability::Profile
     getter calls : MPSH::CallIdTable
+    getter? store : Bool
 
     def initialize(@profile : Capability::Profile = PROFILE,
-                   @calls : MPSH::CallIdTable = MPSH::CallIdTable.new(NAME))
+                   @calls : MPSH::CallIdTable = MPSH::CallIdTable.new(NAME),
+                   @store : Bool = false)
     end
 
     def map(session : MPSH::Session, model : String,
@@ -55,7 +62,7 @@ module Liaison::Protocol::Responses
       summary = "auto" if reasoning && options.reasoning_text.summarized?
       {Wire::Request.new(model, items, session.system_prompt, declarations(options),
         options.max_output_tokens, effort, options.tool_choice.try(&.wire_name),
-        reasoning_summary: summary, include_encrypted_reasoning: reasoning), report}
+        reasoning_summary: summary, include_encrypted_reasoning: reasoning, store: @store), report}
     end
 
     # The named rung, as on Chat Completions, sent under `reasoning`. Wherever
@@ -171,7 +178,7 @@ module Liaison::Protocol::Responses
       end
 
       Wire::ReasoningItem.new(summary,
-        id: meta.try(&.["item_id"]?).try(&.as?(String)),
+        id: @store ? meta.try(&.["item_id"]?).try(&.as?(String)) : nil,
         encrypted_content: meta.try(&.["encrypted_content"]?).try(&.as?(String)))
     end
 

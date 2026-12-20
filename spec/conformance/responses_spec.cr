@@ -153,4 +153,32 @@ describe "Responses API round trip" do
       end
     end
   end
+
+  # The session is kept here and replayed in full, so the provider is told not
+  # to keep a copy. A reasoning item then travels by its encrypted payload
+  # alone: its id names an item the provider never kept.
+  describe "provider storage" do
+    session = Liaison::Fixtures.reasoning_with_provider_payload
+    session << Liaison::Fixtures.user(Liaison::Fixtures.text("And 97?"))
+    mapped = ->(store : Bool) do
+      request, _ = Liaison::Protocol::Responses::Mapper.new(store: store).map(session, "test-model")
+      JSON.parse(request.to_json)
+    end
+    reasoning_item = ->(body : JSON::Any) { body["input"].as_a.find! { |item| item["type"]? == "reasoning" } }
+
+    it "is refused unless asked for" do
+      mapped.call(false)["store"].as_bool.should be_false
+      mapped.call(true)["store"].as_bool.should be_true
+    end
+
+    it "replays reasoning without its item id while nothing is stored" do
+      item = reasoning_item.call(mapped.call(false))
+      item["id"]?.should be_nil
+      item["encrypted_content"].as_s.should eq "b3BhcXVl"
+    end
+
+    it "replays the item id when the provider keeps items" do
+      reasoning_item.call(mapped.call(true))["id"].as_s.should eq "rs_fixture_001"
+    end
+  end
 end

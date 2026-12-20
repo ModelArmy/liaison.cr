@@ -5,6 +5,15 @@ require "../protocol/responses/stream"
 
 module Liaison
   class ResponsesAdapter < Adapter
+    # Whether the provider keeps each request and reply; see
+    # `Protocol::Responses::Mapper`.
+    getter? store : Bool
+
+    def initialize(vendor : String? = nil, reasoning_unit : Capability::ReasoningUnit? = nil,
+                   @store : Bool = false)
+      super(vendor, reasoning_unit)
+    end
+
     def profile : Capability::Profile
       Protocol::Responses::PROFILE
     end
@@ -43,7 +52,7 @@ module Liaison
     private def build(session : MPSH::Session, model : String, policy : Capability::Policy,
                       retention : Capability::ReasoningRetention,
                       options : Options)
-      mapper = Protocol::Responses::Mapper.new(narrowed(model))
+      mapper = Protocol::Responses::Mapper.new(narrowed(model), store: @store)
       request, report = mapper.map(session, model, policy, retention, options)
       {request, report, Protocol::Responses::Exporter.new(mapper.calls, mapper.profile.metadata_key)}
     end

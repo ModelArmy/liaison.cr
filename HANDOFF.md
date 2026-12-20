@@ -309,8 +309,12 @@ labelled V (vulnerabilities) and C (correctness). Done so far:
   gone, so `Options#max_output_tokens` is the only cap; four `Profile` fields
   that drove nothing are deleted; and two small inconsistencies are fixed.
 
-`MUST FIX` is empty again. Next: `WILL FIX`, which `SCOPE.md` orders by
-urgency, starting with **Responses requests are stored at the provider**.
+`MUST FIX` is empty again, and the first `WILL FIX` item is done: **Responses
+requests are no longer stored at the provider.** Every request sends
+`store: false`, `Provider.for(..., store: true)` restores the default, and a
+reasoning item is then replayed without its `id`
+(`docs/protocols/RESPONSES.md`). Next: the rest of `WILL FIX`, which
+`SCOPE.md` orders by urgency.
 
 **Waiting on a recording: Azure GPT-5.6 Luna and GPT-6 Luna.** Nothing to
 catalogue, since Azure deployment names carry no model identity, but one claim

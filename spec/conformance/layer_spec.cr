@@ -168,6 +168,26 @@ describe "the live layer" do
     end
   end
 
+  describe "provider storage" do
+    server = Liaison::Server.new("openai", "https://api.openai.com")
+
+    it "is a Responses setting, off unless asked for" do
+      Liaison::Provider.for(server, Liaison::ProtocolKind::Responses)
+        .adapter.as(Liaison::ResponsesAdapter).store?.should be_false
+      Liaison::Provider.for(server, Liaison::ProtocolKind::Responses, store: true)
+        .adapter.as(Liaison::ResponsesAdapter).store?.should be_true
+    end
+
+    it "is refused for any other protocol" do
+      expect_raises(ArgumentError, /store only applies to Responses/) do
+        Liaison::Provider.for(server, Liaison::ProtocolKind::ChatCompletions, store: true)
+      end
+      expect_raises(ArgumentError, /store only applies to Responses/) do
+        Liaison::Provider.for_azure(server, Liaison::ProtocolKind::ChatCompletions, "2025-04-01-preview", store: true)
+      end
+    end
+  end
+
   describe "paths" do
     it "posts to each protocol's endpoint" do
       Liaison::ChatCompletionsAdapter.new.path("llama3.2").should eq "/v1/chat/completions"

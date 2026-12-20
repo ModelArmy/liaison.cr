@@ -24,11 +24,13 @@ module Liaison
     #
     # `reasoning_unit` overrides the catalog, for a deployment name that
     # carries no model identity. `max_tokens_field` applies to Chat
-    # Completions only. Raises `ArgumentError` for a field or unit the
-    # protocol cannot use.
+    # Completions only. `store` applies to Responses only, and lets the
+    # provider keep each request and reply, which it otherwise does not. Raises
+    # `ArgumentError` for a field, unit or setting the protocol cannot use.
     def self.for(server : Server, protocol : ProtocolKind, vendor : String? = nil,
                  reasoning_unit : Capability::ReasoningUnit? = nil,
-                 max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil) : Provider
+                 max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil,
+                 store : Bool = false) : Provider
       canonical = case protocol
                   in ProtocolKind::ChatCompletions then Liaison::Protocol::ChatCompletions::METADATA_KEY
                   in ProtocolKind::Responses       then Liaison::Protocol::Responses::METADATA_KEY
@@ -38,15 +40,13 @@ module Liaison
 
       resolved = vendor || (server.name == canonical ? canonical : server.name)
 
-      if max_tokens_field && !protocol.chat_completions?
-        raise ArgumentError.new("max_tokens_field only applies to ChatCompletions, not #{protocol}")
-      end
+      check_protocol_settings(protocol, max_tokens_field, store)
 
       adapter = case protocol
                 in ProtocolKind::ChatCompletions
                   ChatCompletionsAdapter.new(resolved, reasoning_unit,
                     max_tokens_field || Protocol::ChatCompletions::Wire::MaxTokensField::MaxTokens)
-                in ProtocolKind::Responses then ResponsesAdapter.new(resolved, reasoning_unit)
+                in ProtocolKind::Responses then ResponsesAdapter.new(resolved, reasoning_unit, store)
                 in ProtocolKind::Anthropic then AnthropicAdapter.new(resolved, reasoning_unit)
                 in ProtocolKind::Gemini    then GeminiAdapter.new(resolved, reasoning_unit)
                 end
@@ -58,13 +58,14 @@ module Liaison
     # Azure OpenAI's Chat Completions or Responses surface: OpenAI's wire shape
     # and `Profile`, with Azure's path and `api-key` header. Raises
     # `ArgumentError` for Anthropic or Gemini, which Azure does not serve, for
-    # `max_tokens_field` on Responses, or for a `reasoning_unit` other than
-    # `Effort`. `api_version` has no default, since
+    # `max_tokens_field` on Responses or `store` on Chat Completions, or for a
+    # `reasoning_unit` other than `Effort`. `api_version` has no default, since
     # Azure's dated versions drift.
     def self.for_azure(server : Server, protocol : ProtocolKind, api_version : String,
                        vendor : String? = nil,
                        reasoning_unit : Capability::ReasoningUnit? = nil,
-                       max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil) : Provider
+                       max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField? = nil,
+                       store : Bool = false) : Provider
       canonical = case protocol
                   in ProtocolKind::ChatCompletions then Liaison::Protocol::ChatCompletions::METADATA_KEY
                   in ProtocolKind::Responses       then Liaison::Protocol::Responses::METADATA_KEY
@@ -73,22 +74,30 @@ module Liaison
                   end
       resolved = vendor || (server.name == canonical ? canonical : server.name)
 
-      if max_tokens_field && !protocol.chat_completions?
-        raise ArgumentError.new("max_tokens_field only applies to ChatCompletions, not #{protocol}")
-      end
+      check_protocol_settings(protocol, max_tokens_field, store)
 
       adapter = case protocol
                 in ProtocolKind::ChatCompletions
                   AzureChatCompletionsAdapter.new(api_version, resolved, reasoning_unit,
                     max_tokens_field || Protocol::ChatCompletions::Wire::MaxTokensField::MaxTokens)
                 in ProtocolKind::Responses
-                  AzureResponsesAdapter.new(api_version, resolved, reasoning_unit)
+                  AzureResponsesAdapter.new(api_version, resolved, reasoning_unit, store)
                 in ProtocolKind::Anthropic, ProtocolKind::Gemini
                   raise ArgumentError.new("Azure OpenAI does not serve #{protocol} — only ChatCompletions and Responses")
                 end
 
       check_reasoning_unit(adapter, reasoning_unit)
       new(server, adapter)
+    end
+
+    # Raises `ArgumentError` for a setting that belongs to another protocol.
+    private def self.check_protocol_settings(protocol : ProtocolKind,
+                                             max_tokens_field : Protocol::ChatCompletions::Wire::MaxTokensField?,
+                                             store : Bool) : Nil
+      if max_tokens_field && !protocol.chat_completions?
+        raise ArgumentError.new("max_tokens_field only applies to ChatCompletions, not #{protocol}")
+      end
+      raise ArgumentError.new("store only applies to Responses, not #{protocol}") if store && !protocol.responses?
     end
 
     # Raises `ArgumentError` when `unit` is one the adapter's protocol cannot

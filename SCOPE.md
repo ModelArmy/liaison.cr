@@ -22,18 +22,6 @@ Nothing outstanding.
 
 Ordered by urgency, most urgent first.
 
-### Responses requests are stored at the provider
-
-Liaison sends no `store`, so OpenAI's default applies. Recorded on Azure: every
-reply echoes `"store": true`, with a response header
-`x-ms-aoai-configured-data-retention-days: 30`. Each liaison request therefore
-leaves a copy of the conversation at the provider for 30 days, which liaison
-never uses, since it keeps the history itself and replays it in full. A caller
-with privacy constraints would not expect it. Fix: send `store: false` by
-default, with an option to keep it; it changes every Responses request body,
-so every Responses transcript is re-recorded, and replay after it needs a
-probe, since stored items may be what some replays lean on.
-
 ### Model-bound reasoning is a read matrix, not a producer list
 
 Anthropic now documents which models read which models' thinking, and it is
