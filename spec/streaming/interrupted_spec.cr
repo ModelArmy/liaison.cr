@@ -16,9 +16,9 @@ require "../spec_helper"
 # verbatim so its digest still matches, and drop the trailing frames:
 #
 # Fixture                  |From                      |Kept          |Dropped
-# -------------------------|--------------------------|--------------|----------------------------
+# -------------------------|--------------------------|--------------|----------------------------------------------
 # `anthropic_stream_cut`   |`anthropic_stream_tools`  |through 15    |`message_delta`, `message_stop`
-# `ollama_chat_stream_cut` |`ollama_chat_stream_tools`|through 41    |the `finish_reason` chunk, `[DONE]`
+# `ollama_chat_stream_cut` |`ollama_chat_stream_tools`|through 39    |the `finish_reason` and usage chunks, `[DONE]`
 #
 # Both cuts land immediately after a tool call has finished arriving, which is
 # the one position where the two protocols answer differently and where the
@@ -127,7 +127,7 @@ describe "a stream that ends without its terminal frame" do
   describe "on Chat Completions" do
     it "records the ending as Interrupted" do
       Wiretap.intercept("ollama_chat_stream_cut") do
-        reply, report = ollama.send(tool_question, "gemma4:26b-mxfp8",
+        reply, report = ollama.send(tool_question, "gemma4:26b-mlx",
           options: chat_armed) { |_, _| }
 
         report.streamed?.should be_true
@@ -144,7 +144,7 @@ describe "a stream that ends without its terminal frame" do
       # that happens to parse is the dangerous case rather than the reassuring
       # one. So no call reaches the reply, and `Repair` has nothing to do.
       Wiretap.intercept("ollama_chat_stream_cut") do
-        reply, _ = ollama.send(tool_question, "gemma4:26b-mxfp8",
+        reply, _ = ollama.send(tool_question, "gemma4:26b-mlx",
           options: chat_armed) { |_, _| }
 
         reply.content.select(M::ToolCallBlock).should be_empty
@@ -154,7 +154,7 @@ describe "a stream that ends without its terminal frame" do
 
     it "keeps what a prefix can legitimately be" do
       Wiretap.intercept("ollama_chat_stream_cut") do
-        reply, _ = ollama.send(tool_question, "gemma4:26b-mxfp8",
+        reply, _ = ollama.send(tool_question, "gemma4:26b-mlx",
           options: chat_armed) { |_, _| }
 
         reply.content.select(M::ReasoningBlock).should_not be_empty
@@ -173,7 +173,7 @@ describe "a stream that ends without its terminal frame" do
           options: anthropic_armed) { |_, _| }
 
         Wiretap.intercept("ollama_chat_stream_cut") do
-          lenient, _ = ollama.send(tool_question, "gemma4:26b-mxfp8",
+          lenient, _ = ollama.send(tool_question, "gemma4:26b-mlx",
             options: chat_armed) { |_, _| }
 
           strict.content.select(M::ToolCallBlock).size.should eq 1

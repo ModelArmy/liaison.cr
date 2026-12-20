@@ -1,6 +1,6 @@
 {
   "name": "ollama_tools_chat_completions",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "472",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"max_tokens\":512}",
-        "body_digest": "ee6fbdbffc7ea414c41d55ed77ff2596cfac11081ca54f3d8a11704392c62a2e"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"max_tokens\":512}",
+        "body_digest": "2c58b785a91aada96637502602d7559afde2afd2987eac50dd9ca29b6bda1a5a"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Tue, 25 Aug 2026 21:03:15 GMT",
-          "Content-Length": "433"
+          "Date": "Sun, 20 Dec 2026 05:15:39 GMT",
+          "Content-Length": "674"
         },
-        "body": "{\"id\":\"chatcmpl-132\",\"object\":\"chat.completion\",\"created\":1787691795,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"call_k10y2yiy\",\"index\":0,\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":90,\"completion_tokens\":18,\"total_tokens\":108}}\n"
+        "body": "{\"id\":\"chatcmpl-C3GOVI56I3JZBHZBWDOF6UQT72\",\"object\":\"chat.completion\",\"created\":1797743739,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"The user is asking for the weather in Paris and explicitly instructs to use the `get_weather` tool. I should call `get_weather` with the argument `city='Paris'`.\",\"tool_calls\":[{\"id\":\"call_n7s6nc58\",\"index\":0,\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":90,\"prompt_tokens_details\":{\"cached_tokens\":6},\"completion_tokens\":57,\"total_tokens\":147}}\n"
       },
-      "recorded_at": "2026-08-25T21:03:15Z"
+      "recorded_at": "2026-12-20T05:15:39Z"
     },
     {
       "request": {
@@ -33,24 +32,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "718",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"mc_1787691795663_0\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"18C, light rain\",\"tool_call_id\":\"mc_1787691795663_0\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"max_tokens\":512}",
-        "body_digest": "aa9f5e49193dcb75062c122770f7b5868d304d0f8b8efb9f7c92858fdc0a6098"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"mc_1797743739435_0\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}],\"reasoning_content\":\"The user is asking for the weather in Paris and explicitly instructs to use the `get_weather` tool. I should call `get_weather` with the argument `city='Paris'`.\"},{\"role\":\"tool\",\"content\":\"18C, light rain\",\"tool_call_id\":\"mc_1797743739435_0\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"max_tokens\":512}",
+        "body_digest": "b574bae862090c865867cd2f8b9a54d529ea6a81067d276c8636c37b294e1a14"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Tue, 25 Aug 2026 21:03:15 GMT",
-          "Content-Length": "349"
+          "Date": "Sun, 20 Dec 2026 05:15:39 GMT",
+          "Content-Length": "415"
         },
-        "body": "{\"id\":\"chatcmpl-260\",\"object\":\"chat.completion\",\"created\":1787691795,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The weather in Paris is currently 18°C with light rain.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":126,\"completion_tokens\":16,\"total_tokens\":142}}\n"
+        "body": "{\"id\":\"chatcmpl-3TVHI66ELAWWE6HHAVM3VODLOA\",\"object\":\"chat.completion\",\"created\":1797743739,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The weather in Paris is currently 18°C with light rain.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":126,\"prompt_tokens_details\":{\"cached_tokens\":90},\"completion_tokens\":16,\"total_tokens\":142}}\n"
       },
-      "recorded_at": "2026-08-25T21:03:15Z"
+      "recorded_at": "2026-12-20T05:15:39Z"
     }
   ]
 }

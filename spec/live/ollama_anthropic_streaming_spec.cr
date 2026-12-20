@@ -21,7 +21,7 @@ require "../spec_helper"
 # `spec/streaming/anthropic_assembler_spec.cr`, where the frames can be
 # arranged. This file checks that the frames arriving are the ones that spec
 # assumes.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAM_TEXT  = "ollama_anthropic_stream_text"
 private STREAM_TOOLS = "ollama_anthropic_stream_tools"

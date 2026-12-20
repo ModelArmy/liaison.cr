@@ -1,6 +1,6 @@
 {
   "name": "ollama_anthropic_text",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -9,24 +9,23 @@
         "headers": {
           "content-type": "application/json",
           "anthropic-version": "2023-06-01",
-          "Content-Length": "191",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"max_tokens\":512,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
-        "body_digest": "135bdf2a9050cf12bcb75b2430af8249f34853894b675adf60a0469f11acfbda"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"max_tokens\":512,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
+        "body_digest": "c0fa485065c1f253a17d694397c3757d804ac0d15821cf33ac3d3ede28d0ce71"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:19:29 GMT",
-          "Content-Length": "735"
+          "Date": "Sun, 20 Dec 2026 05:15:28 GMT",
+          "Content-Length": "757"
         },
-        "body": "{\"id\":\"msg_35ea625f70afa02ec9c6a48a\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mxfp8\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   Mount Everest is widely recognized as the tallest mountain above sea level.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   The tallest mountain on Earth is Mount Everest.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Short, one sentence).\\n\\n    *   Is it one short sentence? Yes.\"},{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":30,\"output_tokens\":114}}\n"
+        "body": "{\"id\":\"msg_e6e47b9c8c9280d45411684c\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mlx\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   Mount Everest is generally considered the tallest mountain above sea level.\\n\\n    *   The tallest mountain on Earth is Mount Everest.\\n    *   Mount Everest is the tallest mountain on Earth.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, direct, short).\\n\\n    *   One short sentence? Yes.\"},{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":29,\"output_tokens\":112}}\n"
       },
-      "recorded_at": "2026-08-23T16:19:29Z"
+      "recorded_at": "2026-12-20T05:15:28Z"
     }
   ]
 }

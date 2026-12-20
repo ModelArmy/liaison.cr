@@ -24,7 +24,7 @@ require "../spec_helper"
 #   accepts `anthropic-version` without using it.
 # - *Gemini.* Ollama does not serve it. That protocol's live coverage waits for
 #   a Google endpoint.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 # Transcript names.
 #

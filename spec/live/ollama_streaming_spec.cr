@@ -35,7 +35,7 @@ require "../spec_helper"
 # than the protocol it imitates is still the pattern to expect; this one simply
 # does not, on this endpoint, today. The two strict examples below stay strict
 # so that a regression says so.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAM_TEXT    = "ollama_responses_stream_text"
 private STREAM_FRAMES  = "ollama_responses_stream_frames"

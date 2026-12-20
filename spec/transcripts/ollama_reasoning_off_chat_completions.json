@@ -1,6 +1,6 @@
 {
   "name": "ollama_reasoning_off_chat_completions",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "236",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_tokens\":256,\"reasoning_effort\":\"none\"}",
-        "body_digest": "3339576d883c6ebc7b2c90d28fdaa65414db879a10bfa90db3b6767ebdbd22ed"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_tokens\":256,\"reasoning_effort\":\"none\"}",
+        "body_digest": "aa67fb61667faa9f45415cf5f636bb25578a853e9953e02040fcadf2d8912471"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:20:02 GMT",
-          "Content-Length": "337"
+          "Date": "Sun, 20 Dec 2026 05:15:44 GMT",
+          "Content-Length": "402"
         },
-        "body": "{\"id\":\"chatcmpl-653\",\"object\":\"chat.completion\",\"created\":1787502002,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"completion_tokens\":9,\"total_tokens\":41}}\n"
+        "body": "{\"id\":\"chatcmpl-2ASAKDOIYKEA7RCDMYJGT2C6S7\",\"object\":\"chat.completion\",\"created\":1797743744,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"prompt_tokens_details\":{\"cached_tokens\":4},\"completion_tokens\":9,\"total_tokens\":41}}\n"
       },
-      "recorded_at": "2026-08-23T16:20:02Z"
+      "recorded_at": "2026-12-20T05:15:44Z"
     }
   ]
 }

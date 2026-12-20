@@ -289,7 +289,7 @@ one new model beats a quiet one on every old model. For the same reason, entries
 are only spellings this repository has used or seen named by the API.
 
 **Catalog entries are exact strings, never patterns.** Model names arrive as bare
-API names, Ollama tags (`gemma4:26b-mxfp8`) and Bedrock identifiers
+API names, Ollama tags (`gemma4:26b-mlx`) and Bedrock identifiers
 (`anthropic.claude-sonnet-4-20250514-v1:0`), and a pattern over them misfires
 silently. An unlisted spelling gets the default. Where that is wrong,
 `Provider`'s `reasoning_unit:` overrides it, which a deployment name carrying no

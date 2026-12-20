@@ -20,7 +20,7 @@ require "../src/liaison"
 
 alias M = Liaison::MPSH
 
-MODEL = ENV["OLLAMA_MODEL"]? || "gemma4:26b-mxfp8"
+MODEL = ENV["OLLAMA_MODEL"]? || "gemma4:26b-mlx"
 
 # A `Function` is a declaration plus its handler. The declaration is what the
 # model sees; `call` is what runs. Arguments arrive parsed, as an `M::Object`,
