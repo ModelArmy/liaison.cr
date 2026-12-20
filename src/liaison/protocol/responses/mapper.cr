@@ -17,12 +17,19 @@ module Liaison::Protocol::Responses
 
   # MPSH view in, request body out. A tool call is an item, close to MPSH's
   # block form, so nothing is hoisted.
+  #
+  # `store` lets the provider keep each request and reply. Off by default,
+  # since the session is kept here and replayed in full. While it is off, a
+  # reasoning item is replayed by its encrypted payload alone, without an id
+  # that names nothing the provider kept.
   class Mapper
     getter profile : Capability::Profile
     getter calls : MPSH::CallIdTable
+    getter? store : Bool
 
     def initialize(@profile : Capability::Profile = PROFILE,
-                   @calls : MPSH::CallIdTable = MPSH::CallIdTable.new(NAME))
+                   @calls : MPSH::CallIdTable = MPSH::CallIdTable.new(NAME),
+                   @store : Bool = false)
     end
 
     def map(session : MPSH::Session, model : String,
@@ -50,12 +57,20 @@ module Liaison::Protocol::Responses
       end
 
       flush_compensation(items, pending, report)
+      effort = reasoning_effort(options, report)
+      reasoning = !effort.nil? && effort != "none"
+      summary = "auto" if reasoning && options.reasoning_text.summarized?
       {Wire::Request.new(model, items, session.system_prompt, declarations(options),
-        options.max_output_tokens, reasoning_effort(options, report),
-        options.tool_choice.try(&.wire_name)), report}
+        options.max_output_tokens, effort, options.tool_choice.try(&.wire_name),
+        reasoning_summary: summary, include_encrypted_reasoning: reasoning, store: @store), report}
     end
 
-    # The named rung, as on Chat Completions, sent under `reasoning`.
+    # The named rung, as on Chat Completions, sent under `reasoning`. Wherever
+    # one asks for reasoning, `map` also asks for its summary, unless the
+    # caller declines the text (`Options#reasoning_text`), and for its
+    # encrypted payload, which is replay rather than text and so is asked for
+    # either way. Not with no rung: a deployment that does not reason may
+    # reject a `reasoning` object, and its name cannot say which it is.
     private def reasoning_effort(options : Options,
                                  report : Capability::Report) : String?
       request = options.reasoning
@@ -163,7 +178,7 @@ module Liaison::Protocol::Responses
       end
 
       Wire::ReasoningItem.new(summary,
-        id: meta.try(&.["item_id"]?).try(&.as?(String)),
+        id: @store ? meta.try(&.["item_id"]?).try(&.as?(String)) : nil,
         encrypted_content: meta.try(&.["encrypted_content"]?).try(&.as?(String)))
     end
 
@@ -181,7 +196,7 @@ module Liaison::Protocol::Responses
     private def tool_output(block : MPSH::ToolResultBlock, index : Int32,
                             report : Capability::Report,
                             pending : Array(Wire::Part)) : Wire::Item
-      outcome = Capability::Resolver.outcome(block, profile)
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result as a function_call_output item",
         index, MPSH::BlockKind::ToolResult)
 
@@ -193,7 +208,11 @@ module Liaison::Protocol::Responses
         else
           part = render(nested, index, report, "user",
             Capability::Resolver::Nesting::InsideToolResult)
-          if part
+          case part
+          when Wire::TextPart
+            # A fallback is text, and stays in the result.
+            text << part.text
+          when Wire::Part
             pending << part
             text << COMPENSATION_PLACEHOLDER
           end
@@ -256,8 +275,10 @@ module Liaison::Protocol::Responses
       end
     end
 
+    # Raises `RefusedError` for a media type with no wire format.
     private def format_of(media_type : String) : String
-      media_type.split('/').last
+      AUDIO_FORMATS[media_type]? ||
+        raise Capability::RefusedError.new(NAME, "audio type #{media_type} has no input_audio format")
     end
   end
 end

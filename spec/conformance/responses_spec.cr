@@ -113,4 +113,72 @@ describe "Responses API round trip" do
       found.map(&.change).should contain(Conformance::Change::ProviderMetadata)
     end
   end
+
+  describe "audio formats" do
+    mp3_session = Liaison::Fixtures.session(
+      Liaison::Fixtures.user(M::AudioBlock.new(Liaison::Fixtures.inline("audio/mpeg"))))
+
+    it "sends audio/mpeg as format mp3 and restores it" do
+      exported, _, request = rt(mp3_session)
+
+      request.to_json.should contain(%("format":"mp3"))
+      exported.messages.first.content.first.as(M::AudioBlock).media_type.should eq("audio/mpeg")
+    end
+
+    it "sends audio/wav as format wav and restores it" do
+      exported, _, request = rt(Liaison::Fixtures.audio_without_transcript)
+
+      request.to_json.should contain(%("format":"wav"))
+      exported.messages.first.content.last.as(M::AudioBlock).media_type.should eq("audio/wav")
+    end
+
+    it "refuses a media type with no format, even where the profile accepts it" do
+      media = Liaison::Protocol::Responses::PROFILE.accepted_media.dup
+      media[M::BlockKind::Audio] = Set{"audio/ogg"}
+      profile = C::Profile.new(Liaison::Protocol::Responses::NAME,
+        accepted_media: media, binary_form: C::BinaryForm::DataUri)
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(M::AudioBlock.new(Liaison::Fixtures.inline("audio/ogg"))))
+
+      expect_raises(C::RefusedError, /audio\/ogg/) do
+        Liaison::Protocol::Responses::Mapper.new(profile).map(session, "test-model")
+      end
+    end
+
+    it "refuses to export a format it does not declare" do
+      part = Liaison::Protocol::Responses::Wire::AudioPart.new("aGVsbG8=", "ogg").as(Liaison::Protocol::Responses::Wire::Part)
+
+      expect_raises(C::RefusedError, /ogg/) do
+        Liaison::Protocol::Responses::Exporter.new.export(Liaison::Protocol::Responses::Wire::Request.new("m", [Liaison::Protocol::Responses::Wire::MessageItem.new("user", [part]).as(Liaison::Protocol::Responses::Wire::Item)]))
+      end
+    end
+  end
+
+  # The session is kept here and replayed in full, so the provider is told not
+  # to keep a copy. A reasoning item then travels by its encrypted payload
+  # alone: its id names an item the provider never kept.
+  describe "provider storage" do
+    session = Liaison::Fixtures.reasoning_with_provider_payload
+    session << Liaison::Fixtures.user(Liaison::Fixtures.text("And 97?"))
+    mapped = ->(store : Bool) do
+      request, _ = Liaison::Protocol::Responses::Mapper.new(store: store).map(session, "test-model")
+      JSON.parse(request.to_json)
+    end
+    reasoning_item = ->(body : JSON::Any) { body["input"].as_a.find! { |item| item["type"]? == "reasoning" } }
+
+    it "is refused unless asked for" do
+      mapped.call(false)["store"].as_bool.should be_false
+      mapped.call(true)["store"].as_bool.should be_true
+    end
+
+    it "replays reasoning without its item id while nothing is stored" do
+      item = reasoning_item.call(mapped.call(false))
+      item["id"]?.should be_nil
+      item["encrypted_content"].as_s.should eq "b3BhcXVl"
+    end
+
+    it "replays the item id when the provider keeps items" do
+      reasoning_item.call(mapped.call(true))["id"].as_s.should eq "rs_fixture_001"
+    end
+  end
 end

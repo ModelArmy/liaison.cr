@@ -33,7 +33,7 @@ end
 
 private def mapped(session : M::Session) : C::Report
   ollama_anthropic.adapter.prepare(session, "gemma4",
-    C::Policy::Lenient, C::ReasoningRetention::All, 1024).report
+    C::Policy::Lenient, C::ReasoningRetention::All).report
 end
 
 private def degraded(report : C::Report, index : Int32, kind : M::BlockKind = M::BlockKind::Image) : Nil

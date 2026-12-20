@@ -18,7 +18,7 @@ require "../support/saved_session"
 # the whole story: this server accepts more than the endpoints it imitates, so a
 # green run here proves the round trip is *consistent*, not that a vendor would
 # take it. The vendor half lives in `spec/live/`, one protocol at a time.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private SAVED_CHAT_TO_ANTHROPIC = "e2e_saved_chat_to_anthropic"
 private SAVED_THREE_PROTOCOLS   = "e2e_saved_three_protocols"

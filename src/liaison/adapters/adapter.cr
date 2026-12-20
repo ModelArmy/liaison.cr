@@ -68,7 +68,6 @@ module Liaison
     abstract def prepare(session : MPSH::Session, model : String,
                          policy : Capability::Policy,
                          retention : Capability::ReasoningRetention,
-                         max_tokens : Int32,
                          options : Options) : Exchange
 
     # `prepare`, asking for a stream, or `nil` if this adapter cannot stream;
@@ -76,7 +75,6 @@ module Liaison
     def prepare_stream(session : MPSH::Session, model : String,
                        policy : Capability::Policy,
                        retention : Capability::ReasoningRetention,
-                       max_tokens : Int32,
                        options : Options = Options.new) : StreamExchange?
       nil
     end
@@ -106,14 +104,14 @@ module Liaison
       profile.with_metadata_key(key)
     end
 
-    # `narrowed`, then narrowed for one model. An explicit `reasoning_unit`
-    # resolves an `Either` unit and is otherwise ignored; without one,
-    # `Catalog.narrow` applies. The override replaces the catalog entirely, so
-    # the catalog's signed-tool-call axis is not applied either.
+    # `narrowed`, then narrowed for one model by `Catalog.narrow`. An explicit
+    # `reasoning_unit` resolves an `Either` unit first, so it takes the place
+    # of the catalog's unit and leaves its other axes to apply; on a protocol
+    # with a fixed unit it is ignored.
     def narrowed(model : String) : Capability::Profile
       base = narrowed
-      if unit = @reasoning_unit
-        return base.reasoning_unit.either? ? base.with_reasoning_unit(unit) : base
+      if (unit = @reasoning_unit) && base.reasoning_unit.either?
+        base = base.with_reasoning_unit(unit)
       end
       Capability::Catalog.narrow(base, model)
     end
@@ -133,12 +131,10 @@ module Liaison
     end
 
     # Reads `{"error": {"message": ...}}`, the envelope both OpenAI protocols,
-    # Anthropic and Gemini use. Rescues unparseable JSON only, so it raises
-    # if the body or its `error` is not an object.
+    # Anthropic and Gemini use. Returns `nil` for unparseable JSON and for
+    # JSON of any other shape.
     private def nested_error(body : String) : String?
-      JSON.parse(body)["error"]?.try(&.["message"]?).try(&.as_s?)
-    rescue JSON::ParseException
-      nil
+      Protocol::Fields.string(Protocol::Fields.parse_object?(body), "error", "message")
     end
   end
 end

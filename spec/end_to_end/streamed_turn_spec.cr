@@ -14,7 +14,7 @@ require "../support/saved_session"
 # own `Wire::Response` and take the existing `export_reply`, so there is one
 # export path rather than two. These examples are what would notice if a second
 # one ever appeared.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAMED = "e2e_streamed_turn"
 private BUFFERED = "e2e_buffered_turn"

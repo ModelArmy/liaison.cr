@@ -56,6 +56,20 @@ whose `reasoning_content` is a string with nothing to hold.
 Same fixture, same suite, opposite outcomes, decided by declared capability with
 no protocol-specific test code anywhere.
 
+**What comes back depends on what is asked.** OpenAI documents both the
+summary and the encrypted payload as opt-in: `reasoning.summary` and `include:
+["reasoning.encrypted_content"]`. Recorded on Azure's `gpt5.4mini` at medium
+effort (`spec/transcripts/azure_responses_reasoning_capture.json`): without
+either, a reasoning item with an empty summary and, unasked, the encrypted
+payload; with both, a summary in two parts as well, `auto` echoed back as
+`detailed`. Every reasoning item recorded before that came from Ollama, which
+returns both unasked, so the round trip above was confirmed for Azure only
+then. By `DEVELOPMENT.md`'s *capture* rule the mapper asks for both wherever
+a reasoning rung other than `none` is requested; `Reasoning::Text::Omitted`
+drops the summary and keeps `include`, which is replay rather than text. With
+no rung it asks for neither, since a deployment that does not reason may reject
+a `reasoning` object and its name cannot say which it is (`SCOPE.md`).
+
 ## Tool choice
 
 Spelled exactly as on Chat Completions: `tool_choice`, a bare string, `"auto"`
@@ -100,6 +114,22 @@ We target the stateless mode. Three reasons, in order of weight:
   input tokens on every call in a chain regardless.
 
 When handles arrive they live in a provider binding, never in the profile.
+
+### Nothing is stored, unless asked
+
+Stateless use still leaves a copy behind by default: OpenAI keeps every
+Responses request and reply unless told `store: false`, and Azure reports a
+30-day retention on each (`x-ms-aoai-configured-data-retention-days`). A
+session kept and replayed here gains nothing from that copy, and a caller with
+privacy constraints would not expect it, so every request sends `store: false`.
+`Provider.for(..., store: true)` keeps the provider's default, for a deployment
+that wants it.
+
+With nothing stored, a reasoning item is replayed by its `encrypted_content`
+alone, and the mapper leaves its `id` out, since it names nothing the provider
+kept. `spec/live/azure_spec.cr` records Azure accepting the replay both
+without the id and with it, so the omission is a choice there, not a
+requirement. OpenAI's own endpoint is unrecorded.
 
 ## Azure
 

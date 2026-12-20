@@ -122,6 +122,98 @@ describe "Azure OpenAI" do
     end
   end
 
+  # Whether Responses returns reasoning liaison can keep. The same request
+  # twice, at medium effort: as the mapper builds it, and with
+  # `reasoning.summary: auto` and `include: ["reasoning.encrypted_content"]`
+  # added by hand. OpenAI documents both as opt-in. Azure returned the
+  # encrypted payload unasked, so replay never depended on `include` here; the
+  # summary it withheld.
+  describe "reasoning a Responses turn can keep" do
+    it "carries a summary only when asked, and the encrypted payload regardless" do
+      Wiretap.intercept("azure_responses_reasoning_capture") do
+        provider = Liaison::Provider.for_azure(azure, Liaison::ProtocolKind::Responses, API_VERSION)
+        adapter = provider.adapter
+        session = M::Session.new
+        session << M::Message.user(
+          "List every pair of positive integers (x, y) with x < 1000 and " \
+          "x^2 - 7y^2 = 1. Give only the pairs.")
+        options = Liaison::Options.new(reasoning: Liaison::Reasoning::Effort::Medium,
+          max_output_tokens: 4096)
+        # The mapper's body with its own summary and `include` removed, so the
+        # pair records the API and not the mapper, which now asks for both.
+        mapped = JSON.parse(adapter.prepare(session, DEPLOYMENT, C::Policy::Lenient,
+          C::ReasoningRetention::All, options).body).as_h
+        mapped.delete("include")
+        mapped["reasoning"] = JSON::Any.new(mapped["reasoning"].as_h.reject("summary"))
+        as_sent = mapped.to_json
+
+        asked = JSON.parse(as_sent).as_h
+        reasoning = asked["reasoning"].as_h.merge({"summary" => JSON::Any.new("auto")})
+        asked["reasoning"] = JSON::Any.new(reasoning)
+        asked["include"] = JSON.parse(%(["reasoning.encrypted_content"]))
+
+        reasoning_items = ->(body : String) do
+          JSON.parse(azure.post(adapter.path(DEPLOYMENT), adapter.headers(azure.credential), body,
+            ->adapter.error_detail(String)))["output"].as_a.select { |item| item["type"] == "reasoning" }
+        end
+
+        plain = reasoning_items.call(as_sent)
+        plain.should_not be_empty
+        plain.all? { |item| item["summary"].as_a.empty? }.should be_true
+        plain.all? { |item| item["encrypted_content"]?.try(&.as_s?) }.should be_true
+
+        kept = reasoning_items.call(asked.to_json)
+        kept.any? { |item| !item["summary"].as_a.empty? }.should be_true
+        kept.all? { |item| item["encrypted_content"]?.try(&.as_s?) }.should be_true
+      end
+    end
+  end
+
+  # Replay with nothing stored at the provider, which liaison asks for by
+  # default. The encrypted payload carries the reasoning on its own, so the
+  # mapper leaves out the item id, which names nothing the provider kept. The
+  # third request puts the id back by hand: Azure accepts that too, so leaving
+  # it out is a choice rather than a requirement here.
+  describe "reasoning replayed with nothing stored" do
+    it "travels by its encrypted payload, with or without its item id" do
+      Wiretap.intercept("azure_responses_unstored_reasoning") do
+        provider = Liaison::Provider.for_azure(azure, Liaison::ProtocolKind::Responses, API_VERSION)
+        adapter = provider.adapter
+        unstored = Liaison::Client.new(provider)
+        options = Liaison::Options.new(reasoning: Liaison::Reasoning::Effort::Low,
+          max_output_tokens: 1024)
+        session = M::Session.new
+        session << M::Message.user("Is 221 prime? Answer in one sentence.")
+
+        first, _ = unstored.send(session, DEPLOYMENT, options: options)
+        reasoning = first.content.select(M::ReasoningBlock).first
+        reasoning.meta?(azure.name, "encrypted_content").should_not be_nil
+        item_id = reasoning.meta?(azure.name, "item_id").as(String)
+
+        session << first
+        session << M::Message.user("And 223?")
+        body = JSON.parse(adapter.prepare(session, DEPLOYMENT, C::Policy::Compensating,
+          C::ReasoningRetention::All, options).body)
+        body["store"].as_bool.should be_false
+        replayed = body["input"].as_a.find! { |item| item["type"]? == "reasoning" }
+        replayed["id"]?.should be_nil
+        replayed["encrypted_content"]?.should_not be_nil
+
+        second, _ = unstored.send(session, DEPLOYMENT, options: options)
+        second.content.should_not be_empty
+
+        with_id = body.as_h
+        with_id["input"] = JSON::Any.new(body["input"].as_a.map do |item|
+          next item unless item["type"]? == "reasoning"
+          JSON::Any.new(item.as_h.merge({"id" => JSON::Any.new(item_id)}))
+        end)
+        accepted = azure.post(adapter.path(DEPLOYMENT), adapter.headers(azure.credential), with_id.to_json,
+          ->adapter.error_detail(String))
+        JSON.parse(accepted)["output"].as_a.should_not be_empty
+      end
+    end
+  end
+
   # The one place this file goes past its stated remit, and deliberately.
   #
   # Everywhere else here proves auth and path and leaves protocol claims to

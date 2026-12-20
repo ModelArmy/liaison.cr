@@ -1,6 +1,6 @@
 {
   "name": "ollama_handoff_anthropic_to_responses",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -9,24 +9,23 @@
         "headers": {
           "content-type": "application/json",
           "anthropic-version": "2023-06-01",
-          "Content-Length": "192",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"max_tokens\":4096,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
-        "body_digest": "cb53df83ffaa6f87ffb75eb071f47bfecd8f00922aa2f351b7096492a8642f43"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"max_tokens\":4096,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
+        "body_digest": "666839d15e33f123398359693922af0d4028e9e59857f8c93503bdd9f16348ed"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:19:40 GMT",
-          "Content-Length": "908"
+          "Date": "Sun, 20 Dec 2026 05:15:32 GMT",
+          "Content-Length": "792"
         },
-        "body": "{\"id\":\"msg_203381e559750286e35cd29d\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mxfp8\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The tallest mountain on Earth (above sea level) is Mount Everest.\\n\\n    *   Option 1: Mount Everest is the tallest mountain on Earth.\\n    *   Option 2: Mount Everest. (Technically a fragment, but very short).\\n    *   Option 3: The tallest mountain on Earth is Mount Everest.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" is a single, short, complete sentence.\\n\\n    *   Constraint check: One short sentence? Yes.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\"},{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":30,\"output_tokens\":161}}\n"
+        "body": "{\"id\":\"msg_d95307e18e0ddd790bddacc6\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mlx\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   Mount Everest is generally considered the tallest mountain above sea level.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   The tallest mountain on Earth is Mount Everest.\\n    *   Mount Everest is the tallest mountain.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Fits well)\\n\\n    *   One short sentence? Yes.\"},{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":29,\"output_tokens\":120}}\n"
       },
-      "recorded_at": "2026-08-23T16:19:40Z"
+      "recorded_at": "2026-12-20T05:15:32Z"
     },
     {
       "request": {
@@ -34,24 +33,23 @@
         "url": "http://localhost:11434/v1/responses",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "1111",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The tallest mountain on Earth (above sea level) is Mount Everest.\\n\\n    *   Option 1: Mount Everest is the tallest mountain on Earth.\\n    *   Option 2: Mount Everest. (Technically a fragment, but very short).\\n    *   Option 3: The tallest mountain on Earth is Mount Everest.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" is a single, short, complete sentence.\\n\\n    *   Constraint check: One short sentence? Yes.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\"}]},{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"And the deepest ocean?\"}]}]}",
-        "body_digest": "b8ae3c7de3bec0f2ee2975973bb2371fcfc305233749365b933413110b50cee5"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"store\":false,\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   Mount Everest is generally considered the tallest mountain above sea level.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   The tallest mountain on Earth is Mount Everest.\\n    *   Mount Everest is the tallest mountain.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Fits well)\\n\\n    *   One short sentence? Yes.\"}]},{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"And the deepest ocean?\"}]}]}",
+        "body_digest": "bd8d8ecdb3b0138be4339e1db1eae247c655719c6102719675540dbb6cf234a0"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:19:45 GMT",
-          "Transfer-Encoding": "chunked"
+          "Date": "Sun, 20 Dec 2026 05:15:34 GMT",
+          "Content-Length": "1970"
         },
-        "body": "{\"id\":\"resp_318690\",\"object\":\"response\",\"created_at\":1787501985,\"completed_at\":1787501985,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mxfp8\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"rs_resp_318690\",\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   User Question: \\\"And the deepest ocean?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The deepest part of the ocean is the Mariana Trench.\\n    *   Commonly, when people ask for the \\\"deepest ocean,\\\" they might mean the Pacific Ocean (which contains the deepest point) or the specific trench.\\n    *   Standard answer: The Pacific Ocean is the deepest ocean, and it contains the Mariana Trench. Or, more directly, the Pacific Ocean is the deepest ocean.\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean on Earth.\\\"\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n\\n    *   One short sentence? Yes.\"}],\"encrypted_content\":\"*   User Question: \\\"And the deepest ocean?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The deepest part of the ocean is the Mariana Trench.\\n    *   Commonly, when people ask for the \\\"deepest ocean,\\\" they might mean the Pacific Ocean (which contains the deepest point) or the specific trench.\\n    *   Standard answer: The Pacific Ocean is the deepest ocean, and it contains the Mariana Trench. Or, more directly, the Pacific Ocean is the deepest ocean.\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean on Earth.\\\"\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n\\n    *   One short sentence? Yes.\"},{\"id\":\"msg_686489\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"The Pacific Ocean is the deepest ocean.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":1,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":1,\"reasoning\":null,\"usage\":{\"input_tokens\":54,\"output_tokens\":172,\"total_tokens\":226,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":null,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
+        "body": "{\"id\":\"resp_TPBRQCYHD6FT6FYUSPLC4LQJZG\",\"object\":\"response\",\"created_at\":1797743734,\"completed_at\":1797743734,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mlx\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"rs_resp_TPBRQCYHD6FT6FYUSPLC4LQJZG\",\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   User asks: \\\"And the deepest ocean?\\\"\\n    *   Context: Previous question was about the tallest mountain.\\n    *   Constraint: Answer in one short sentence.\\n\\n    *   The Pacific Ocean is the deepest ocean.\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n    *   \\\"The Pacific Ocean is the deepest.\\\"\\n\\n    *   One short sentence? Yes.\\n\\n\\\"The Pacific Ocean is the deepest ocean.\\\"\"}],\"encrypted_content\":\"*   User asks: \\\"And the deepest ocean?\\\"\\n    *   Context: Previous question was about the tallest mountain.\\n    *   Constraint: Answer in one short sentence.\\n\\n    *   The Pacific Ocean is the deepest ocean.\\n\\n    *   \\\"The Pacific Ocean is the deepest ocean.\\\"\\n    *   \\\"The Pacific Ocean is the deepest.\\\"\\n\\n    *   One short sentence? Yes.\\n\\n\\\"The Pacific Ocean is the deepest ocean.\\\"\"},{\"id\":\"msg_IR6YW5CF2RASNIKE3YCOHHHESY\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"The Pacific Ocean is the deepest ocean.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":null,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":null,\"reasoning\":null,\"usage\":{\"input_tokens\":54,\"output_tokens\":106,\"total_tokens\":160,\"input_tokens_details\":{\"cached_tokens\":30},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":null,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
       },
-      "recorded_at": "2026-08-23T16:19:45Z"
+      "recorded_at": "2026-12-20T05:15:34Z"
     }
   ]
 }

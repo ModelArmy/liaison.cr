@@ -169,11 +169,50 @@ describe "capability resolution" do
       # `Profile#reasoning_signature_required?`.
       outcome_of(session, 1, 0, CLAUDE).should eq(M::Outcome::Degraded)
     end
+  end
 
-    it "refuses to drop a foreign reasoning item mid-tool-call" do
-      session = Liaison::Fixtures.reasoning_mid_tool_call
-      mid = C::Resolver::Nesting::MidToolCall
-      outcome_of(session, 1, 0, CLAUDE, mid).should eq(M::Outcome::Refused)
+  # Anthropic documents that thinking from Fable and Mythos is tied to the
+  # model that wrote it and silently ignored by any other. Same vendor, same
+  # signature, so only the models tell it apart.
+  describe "model-bound reasoning" do
+    signed = M::ReasoningBlock.new("Thinking it over.")
+    signed.put_meta("anthropic", "signature", "EqQBCkYIARgCIkB")
+    top = C::Resolver::Nesting::TopLevel
+
+    it "is exact on the model that produced it" do
+      C::Resolver.outcome(signed, CLAUDE, top, "claude-fable-5-1", "claude-fable-5-1")
+        .should eq(M::Outcome::Exact)
+    end
+
+    # Not `Degraded`, which `Strict` would refuse; and the block is still
+    # sent, since the target ignores rather than rejects it.
+    it "restructures on any other model" do
+      C::Resolver.outcome(signed, CLAUDE, top, "claude-fable-5-1", "claude-opus-5-5")
+        .should eq(M::Outcome::Restructured)
+    end
+
+    it "treats point releases as different models" do
+      C::Resolver.outcome(signed, CLAUDE, top, "claude-fable-5", "claude-fable-5-1")
+        .should eq(M::Outcome::Restructured)
+    end
+
+    it "leaves an unlisted producer and an unknown producer alone" do
+      C::Resolver.outcome(signed, CLAUDE, top, "claude-opus-5-5", "claude-sonnet-5-5")
+        .should eq(M::Outcome::Exact)
+      C::Resolver.outcome(signed, CLAUDE, top, nil, "claude-opus-5-5")
+        .should eq(M::Outcome::Exact)
+    end
+
+    # The rule only demotes what would otherwise be `Exact`; foreign
+    # reasoning keeps its own outcomes.
+    it "does not soften the outcome of reasoning that is foreign anyway" do
+      C::Resolver.outcome(signed, GEMINI, top, "claude-fable-5-1", "gemini-3.6-flash")
+        .should eq(M::Outcome::Restructured)
+
+      foreign = M::ReasoningBlock.new("Thinking it over.")
+      foreign.put_meta("gemini", "thought_signature", "c2lnbmF0dXJl")
+      C::Resolver.outcome(foreign, CLAUDE, top, "claude-fable-5-1", "claude-opus-5-5")
+        .should eq(M::Outcome::Degraded)
     end
   end
 
@@ -206,32 +245,12 @@ describe "capability resolution" do
 end
 
 describe "structural adaptation" do
-  it "requires nothing of the permissive protocols" do
-    messages = Liaison::Fixtures.consecutive_same_role.messages
-    C::Structural.required(messages, CHAT).should be_empty
-  end
-
-  it "compensates a merge for an alternation-requiring protocol" do
-    messages = Liaison::Fixtures.consecutive_same_role.messages
-    required = C::Structural.required(messages, CLAUDE)
-
-    required.should contain(C::Structural::Adaptation::MergeConsecutiveRoles)
+  it "compensates a merge of consecutive roles" do
     C::Structural.outcome(C::Structural::Adaptation::MergeConsecutiveRoles)
       .should eq(M::Outcome::Compensated)
   end
 
-  it "compensates a placeholder when history opens with the assistant" do
-    messages = Liaison::Fixtures.assistant_first.messages
-    C::Structural.required(messages, CLAUDE)
-      .should contain(C::Structural::Adaptation::PrependUserPlaceholder)
-    C::Structural.required(messages, CHAT)
-      .should_not contain(C::Structural::Adaptation::PrependUserPlaceholder)
-  end
-
   it "restructures a relocated system prompt" do
-    messages = Liaison::Fixtures.with_system_prompt.messages
-    C::Structural.required(messages, RESPONSES)
-      .should contain(C::Structural::Adaptation::MoveSystemPrompt)
     C::Structural.outcome(C::Structural::Adaptation::MoveSystemPrompt)
       .should eq(M::Outcome::Restructured)
   end

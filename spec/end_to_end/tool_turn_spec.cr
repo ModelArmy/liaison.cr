@@ -17,7 +17,7 @@ require "../support/saved_session"
 # that the session holding both survives a file. A recording where the model
 # answered from memory instead would fail the first example — and that is a
 # recording to redo, not an assertion to soften.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private TOOL_TURN    = "e2e_tool_turn"
 private TOOL_HANDOFF = "e2e_tool_turn_handoff"

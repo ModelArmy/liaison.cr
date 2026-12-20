@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "219",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"reasoning_effort\":\"none\"}",
-        "body_digest": "6d16e7a5774fecb45d357afd9eded6c35222184f227e21fcf4557d4f3651333e"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"reasoning_effort\":\"none\"}",
+        "body_digest": "50d611e5146f6864953ecbd41c198b08fd27a7d6e21414bef026c0f79ef036e5"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sat, 12 Sep 2026 21:58:02 GMT",
-          "Content-Length": "337"
+          "Date": "Sun, 20 Dec 2026 05:15:57 GMT",
+          "Content-Length": "403"
         },
-        "body": "{\"id\":\"chatcmpl-750\",\"object\":\"chat.completion\",\"created\":1789250282,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"completion_tokens\":9,\"total_tokens\":41}}\n"
+        "body": "{\"id\":\"chatcmpl-6QKY6R2K2RAHKHFW3VAMTTFWXA\",\"object\":\"chat.completion\",\"created\":1797743757,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"prompt_tokens_details\":{\"cached_tokens\":31},\"completion_tokens\":9,\"total_tokens\":41}}\n"
       },
-      "recorded_at": "2026-09-12T21:58:02Z"
+      "recorded_at": "2026-12-20T05:15:57Z"
     },
     {
       "request": {
@@ -33,24 +32,23 @@
         "url": "http://localhost:11434/v1/responses",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "454",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Name another one.\"}]}],\"reasoning\":{\"effort\":\"none\"}}",
-        "body_digest": "f9370b4c66cd3cc44c6f2e0839f5b4b7f15ab519faa3324eb30a9995ac3f3c7f"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"store\":false,\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Name another one.\"}]}],\"reasoning\":{\"effort\":\"none\"}}",
+        "body_digest": "cc9210d70bf7c6ec2c523b3f273ae00dce2ac8688415ff5008f91cc173107020"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sat, 12 Sep 2026 21:58:03 GMT",
-          "Content-Length": "1016"
+          "Date": "Sun, 20 Dec 2026 05:15:57 GMT",
+          "Content-Length": "1061"
         },
-        "body": "{\"id\":\"resp_917231\",\"object\":\"response\",\"created_at\":1789250283,\"completed_at\":1789250283,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mxfp8\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"msg_532977\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"K2 is the second tallest mountain on Earth.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":1,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":1,\"reasoning\":{\"effort\":\"none\"},\"usage\":{\"input_tokens\":55,\"output_tokens\":10,\"total_tokens\":65,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":null,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
+        "body": "{\"id\":\"resp_T4HOWKAYXLDW7QELATBT5NGRWE\",\"object\":\"response\",\"created_at\":1797743757,\"completed_at\":1797743757,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mlx\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"msg_5DDASR567Y5ALCN3STVC5NLCR4\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"K2 is the second highest mountain on Earth.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":null,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":null,\"reasoning\":{\"effort\":\"none\"},\"usage\":{\"input_tokens\":55,\"output_tokens\":10,\"total_tokens\":65,\"input_tokens_details\":{\"cached_tokens\":42},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":null,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
       },
-      "recorded_at": "2026-09-12T21:58:03Z"
+      "recorded_at": "2026-12-20T05:15:57Z"
     },
     {
       "request": {
@@ -59,24 +57,23 @@
         "headers": {
           "content-type": "application/json",
           "anthropic-version": "2023-06-01",
-          "Content-Length": "573",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"max_tokens\":4096,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Name another one.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"K2 is the second tallest mountain on Earth.\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Name another one.\"}]}],\"thinking\":{\"type\":\"disabled\"}}",
-        "body_digest": "9fcaf65e365ce2dc548d2b98e1ec0352fbeb90ac3ef1407d222287010202118f"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"max_tokens\":4096,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Name another one.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"K2 is the second highest mountain on Earth.\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Name another one.\"}]}],\"thinking\":{\"type\":\"disabled\"}}",
+        "body_digest": "45d7733e5985a7ec35870f0ab2b78fd9072f49cafd83f323c2727b2a3b3cf730"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sat, 12 Sep 2026 21:58:03 GMT",
-          "Content-Length": "264"
+          "Date": "Sun, 20 Dec 2026 05:15:57 GMT",
+          "Content-Length": "291"
         },
-        "body": "{\"id\":\"msg_fefcfebee66366920f17c6a8\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mxfp8\",\"content\":[{\"type\":\"text\",\"text\":\"Kangchenjunga is the third tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":79,\"output_tokens\":12}}\n"
+        "body": "{\"id\":\"msg_be57baaf69aaf2f990c41afb\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mlx\",\"content\":[{\"type\":\"text\",\"text\":\"Kangchenjunga is the third highest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":28,\"cache_read_input_tokens\":51,\"output_tokens\":12}}\n"
       },
-      "recorded_at": "2026-09-12T21:58:03Z"
+      "recorded_at": "2026-12-20T05:15:57Z"
     }
   ]
 }

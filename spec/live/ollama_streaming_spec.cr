@@ -35,7 +35,7 @@ require "../spec_helper"
 # than the protocol it imitates is still the pattern to expect; this one simply
 # does not, on this endpoint, today. The two strict examples below stay strict
 # so that a regression says so.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAM_TEXT    = "ollama_responses_stream_text"
 private STREAM_FRAMES  = "ollama_responses_stream_frames"
@@ -69,7 +69,6 @@ private def assembled : Liaison::Protocol::Responses::Assembler
   exchange = provider.adapter.prepare_stream(asked, MODEL,
     Liaison::Capability::Policy::Compensating,
     Liaison::Capability::ReasoningRetention::All,
-    provider.default_max_tokens,
     CAP).should_not be_nil
 
   assembler = exchange.assembler.as(Liaison::Protocol::Responses::Assembler)
@@ -208,7 +207,7 @@ describe "Ollama streaming over the Responses API" do
         # The load-bearing part: this came from the accumulation, not from a
         # terminal frame that never arrived. A stopped turn on the shortcut
         # assembler would have produced nothing at all.
-        key = Liaison::Protocol::Responses::METADATA_KEY
+        key = ollama.name
         reply.meta?(key, "status").should eq "incomplete"
 
         # And canonically `Stopped`, not `Truncated` — which is the ordering

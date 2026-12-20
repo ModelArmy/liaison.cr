@@ -4,6 +4,11 @@ module Liaison::Protocol::Responses
   METADATA_KEY = "openai"
   NAME         = "openai.responses"
 
+  # The `input_audio.format` the wire uses for each accepted audio media
+  # type. Read both ways: the mapper looks up the format, the exporter the
+  # media type.
+  AUDIO_FORMATS = {"audio/wav" => "wav", "audio/mpeg" => "mp3"}
+
   # The same assumptions as Chat Completions in a different surface: the
   # system prompt goes in `instructions`, and everything is an item in a flat
   # `input` array. One capability differs: reasoning is an item, which can
@@ -30,8 +35,6 @@ module Liaison::Protocol::Responses
     tool_results: Capability::ToolResultForm::TextOnly,
     server_executed: true,
     refusal_channel: true,
-    can_synthesize_user_message: true,
-    system_placement: Capability::SystemPlacement::Instructions,
-    string_shorthand: true
+    can_synthesize_user_message: true
   )
 end

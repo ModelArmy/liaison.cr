@@ -21,7 +21,7 @@ require "../spec_helper"
 # `spec/streaming/anthropic_assembler_spec.cr`, where the frames can be
 # arranged. This file checks that the frames arriving are the ones that spec
 # assumes.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAM_TEXT  = "ollama_anthropic_stream_text"
 private STREAM_TOOLS = "ollama_anthropic_stream_tools"
@@ -101,7 +101,7 @@ describe "Ollama streaming over the Anthropic Messages API" do
       Wiretap.intercept(STREAM_TEXT) do
         reply, _ = messages.send(asked, MODEL, options: CAP) { |_, _| }
 
-        key = Liaison::Protocol::Anthropic::METADATA_KEY
+        key = ollama.name
         reply.meta?(key, "stop_reason").should_not be_nil
       end
     end
@@ -190,7 +190,7 @@ describe "Ollama streaming over the Anthropic Messages API" do
 
         # No stop reason, because `message_delta` never arrived — which is how
         # a stopped turn stays distinguishable from a finished one downstream.
-        key = Liaison::Protocol::Anthropic::METADATA_KEY
+        key = ollama.name
         reply.meta?(key, "stop_reason").should be_nil
         reply.ending.should eq M::Ending::Stopped
       end

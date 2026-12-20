@@ -1,6 +1,6 @@
 {
   "name": "ollama_truncated_anthropic",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -9,24 +9,23 @@
         "headers": {
           "content-type": "application/json",
           "anthropic-version": "2023-06-01",
-          "Content-Length": "190",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"max_tokens\":24,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
-        "body_digest": "e777ae1f9e4df6305457d1679519b2219a55ddcc503448249474cd6cd7a28f2c"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"max_tokens\":24,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}]}",
+        "body_digest": "a12e435f4f48ca7953860ec4691c05c6a5504866bee4472ce1aded3d1b369c98"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:20:05 GMT",
-          "Content-Length": "307"
+          "Date": "Sun, 20 Dec 2026 05:15:46 GMT",
+          "Content-Length": "333"
         },
-        "body": "{\"id\":\"msg_754b6d9139de5ed85ad3b319\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mxfp8\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer\"}],\"stop_reason\":\"max_tokens\",\"usage\":{\"input_tokens\":30,\"output_tokens\":24}}\n"
+        "body": "{\"id\":\"msg_6c66718ef81ba176f96e6510\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mlx\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer\"}],\"stop_reason\":\"max_tokens\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":29,\"output_tokens\":24}}\n"
       },
-      "recorded_at": "2026-08-23T16:20:05Z"
+      "recorded_at": "2026-12-20T05:15:46Z"
     }
   ]
 }

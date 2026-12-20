@@ -1,6 +1,6 @@
 {
   "name": "ollama_reasoning_off_anthropic",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -9,24 +9,23 @@
         "headers": {
           "content-type": "application/json",
           "anthropic-version": "2023-06-01",
-          "Content-Length": "222",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"max_tokens\":256,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"thinking\":{\"type\":\"disabled\"}}",
-        "body_digest": "c997f412d50898192a14f3f1aab1d9a1b5b6b1d08af547c1a9cf67eb69e5c7e9"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"max_tokens\":256,\"system\":\"Answer in one short sentence.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"thinking\":{\"type\":\"disabled\"}}",
+        "body_digest": "2782e2bdf4d68b00a4ed1c735aeb66cf887c08fd120508c746d8520dc1205fe1"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:20:02 GMT",
-          "Content-Length": "257"
+          "Date": "Sun, 20 Dec 2026 05:15:44 GMT",
+          "Content-Length": "283"
         },
-        "body": "{\"id\":\"msg_2cfeb045c84790aad390002c\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mxfp8\",\"content\":[{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":32,\"output_tokens\":9}}\n"
+        "body": "{\"id\":\"msg_cc7664a03bbdaa8f249822db\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemma4:26b-mlx\",\"content\":[{\"type\":\"text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":31,\"output_tokens\":9}}\n"
       },
-      "recorded_at": "2026-08-23T16:20:02Z"
+      "recorded_at": "2026-12-20T05:15:44Z"
     }
   ]
 }

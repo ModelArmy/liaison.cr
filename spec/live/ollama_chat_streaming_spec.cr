@@ -26,7 +26,7 @@ require "../spec_helper"
 # assembler and cannot be provoked against a live server on demand, so it lives
 # in `spec/streaming/chat_completions_assembler_spec.cr`. This file checks that
 # the frames arriving are the ones that spec assumes.
-private MODEL = "gemma4:26b-mxfp8"
+private MODEL = "gemma4:26b-mlx"
 
 private STREAM_TEXT  = "ollama_chat_stream_text"
 private STREAM_TOOLS = "ollama_chat_stream_tools"
@@ -63,7 +63,7 @@ private def tool_question : M::Session
 end
 
 private def chat_meta(reply, key : String)
-  reply.meta?(Liaison::Protocol::ChatCompletions::METADATA_KEY, key)
+  reply.meta?(ollama.name, key)
 end
 
 describe "Ollama streaming over the Chat Completions API" do

@@ -179,6 +179,35 @@ describe "Gemini round trip" do
       request.to_json.should_not contain("functionCall")
     end
 
+    # The result is kept by design (`Resolver#tool_call_outcome`); it should
+    # at least name the function the model is being told about.
+    it "names a dropped call's result after the call" do
+      session = Liaison::Fixtures.tool_call_text_result
+      name = session.messages[1].content.first.as(M::ToolCallBlock).name
+      mapper = Liaison::Protocol::Gemini::Mapper.new(signed)
+      request, _ = mapper.map(session, "gemini-3.5-flash", C::Policy::Lenient)
+
+      body = request.to_json
+      body.should contain(%("functionResponse":{"name":"#{name}"))
+      body.should_not contain("unknown_function")
+    end
+
+    # Export pairs calls by counting them over the wire, so a call that never
+    # reached it must not use up an ordinal.
+    it "leaves a later sent call at the ordinal export will count" do
+      session = Liaison::Fixtures.tool_call_text_result
+      name = session.messages[1].content.first.as(M::ToolCallBlock).name
+
+      signed_call = M::ToolCallBlock.new("call_own_1", name, M::Object.new)
+      signed_call.put_meta("gemini", "thought_signature", "CtEHAdHtim9Cn1t7A0hSFtT8yTWM0")
+      session << M::Message.new(M::Role::Assistant, [signed_call.as(M::Block)])
+
+      mapper = Liaison::Protocol::Gemini::Mapper.new(signed)
+      mapper.map(session, "gemini-3.5-flash", C::Policy::Lenient)
+
+      mapper.calls.provider_id("call_own_1").should eq "#{name}#0"
+    end
+
     it "refuses rather than degrading under a strict policy" do
       session = Liaison::Fixtures.tool_call_text_result
       mapper = Liaison::Protocol::Gemini::Mapper.new(signed)
@@ -206,6 +235,27 @@ describe "Gemini round trip" do
       expect_raises(ArgumentError, /never remove/) do
         signed.with_tool_call_signature_required(false)
       end
+    end
+  end
+
+  # As on Anthropic: a block inside a tool result that this protocol cannot
+  # take costs that block, not the result around it.
+  describe "a degraded block inside a tool result" do
+    it "keeps the result, with the block replaced by its fallback" do
+      call = M::ToolCallBlock.new("mc_nested_degrade", "fetch")
+      session = Liaison::Fixtures.session(
+        Liaison::Fixtures.user(Liaison::Fixtures.text("Fetch it.")),
+        Liaison::Fixtures.assistant(call),
+        Liaison::Fixtures.user(M::ToolResultBlock.new(call.call_id,
+          Liaison::Fixtures.blocks(Liaison::Fixtures.text("fetched:"), M::DocumentBlock.new(Liaison::Fixtures.inline("application/msword"), "notes.doc", "the notes")))))
+
+      request, report = P::Gemini::Mapper.new.map(session, "gemini-2.5-flash", C::Policy::Lenient)
+      body = request.to_json
+
+      response = request.contents.last.parts.first.as(P::Gemini::Wire::FunctionResponsePart)
+      JSON.parse(response.response)["output"].as_s.should eq("fetched:\nthe notes")
+      request.contents.size.should eq(3)
+      report.annotations.select(&.outcome.degraded?).map(&.block_kind).should eq([M::BlockKind::Document])
     end
   end
 end

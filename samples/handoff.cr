@@ -17,7 +17,7 @@ require "../src/liaison"
 
 alias M = Liaison::MPSH
 
-MODEL = ENV["OLLAMA_MODEL"]? || "gemma4:26b-mxfp8"
+MODEL = ENV["OLLAMA_MODEL"]? || "gemma4:26b-mlx"
 FILE  = File.join(Dir.tempdir, "liaison-handoff-example.json")
 
 server = Liaison::Server.new("ollama", "http://localhost:11434")

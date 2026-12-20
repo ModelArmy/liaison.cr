@@ -1,6 +1,6 @@
 {
   "name": "ollama_model_not_found",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -8,7 +8,6 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "190",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
@@ -20,12 +19,12 @@
         "status": 404,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:20:05 GMT",
+          "Date": "Sun, 20 Dec 2026 05:15:46 GMT",
           "Content-Length": "106"
         },
         "body": "{\"error\":{\"message\":\"model 'no-such-model' not found\",\"type\":\"not_found_error\",\"param\":null,\"code\":null}}\n"
       },
-      "recorded_at": "2026-08-23T16:20:05Z"
+      "recorded_at": "2026-12-20T05:15:46Z"
     }
   ]
 }

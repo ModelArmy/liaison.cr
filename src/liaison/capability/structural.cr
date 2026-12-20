@@ -1,4 +1,3 @@
-require "./profile"
 require "./policy"
 require "../mpsh/message"
 
@@ -36,30 +35,6 @@ module Liaison::Capability
       in Adaptation::DeferCompensationCarrier    then MPSH::Outcome::Compensated
       in Adaptation::CollapseAdjacentToolResults then MPSH::Outcome::Compensated
       end
-    end
-
-    # Predicts, from the profile alone, which of `PrependUserPlaceholder`,
-    # `MergeConsecutiveRoles` and `MoveSystemPrompt` a history will need. The
-    # other adaptations depend on block mapping and appear only in a `Report`.
-    def required(messages : Array(MPSH::Message), profile : Profile) : Array(Adaptation)
-      needed = [] of Adaptation
-
-      if profile.first_message_must_be_user?
-        first = messages.first?
-        needed << Adaptation::PrependUserPlaceholder if first && first.role.assistant?
-      end
-
-      if profile.alternation_required?
-        messages.each_cons(2) do |pair|
-          if pair[0].role == pair[1].role
-            needed << Adaptation::MergeConsecutiveRoles
-            break
-          end
-        end
-      end
-
-      needed << Adaptation::MoveSystemPrompt unless profile.system_placement.in_messages?
-      needed
     end
   end
 end

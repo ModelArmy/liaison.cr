@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "481",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"reasoning_effort\":\"none\"}",
-        "body_digest": "3d76c93cd8e96f0cb7fc3a57fc12c8fb066c60982efa9304bacb13208c5861c6"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"reasoning_effort\":\"none\"}",
+        "body_digest": "f3d2ff1de3c5e5de5cd349debc46c1fef5d47cc464848474f9210a20edbc55ff"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sat, 12 Sep 2026 21:58:07 GMT",
-          "Content-Length": "433"
+          "Date": "Sun, 20 Dec 2026 05:15:56 GMT",
+          "Content-Length": "498"
         },
-        "body": "{\"id\":\"chatcmpl-516\",\"object\":\"chat.completion\",\"created\":1789250287,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"call_rkmvu264\",\"index\":0,\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":92,\"completion_tokens\":14,\"total_tokens\":106}}\n"
+        "body": "{\"id\":\"chatcmpl-E7NBFGD2XUL2J6BKLAXPQX3ZIM\",\"object\":\"chat.completion\",\"created\":1797743756,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"call_ql3k1tao\",\"index\":0,\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":92,\"prompt_tokens_details\":{\"cached_tokens\":4},\"completion_tokens\":14,\"total_tokens\":106}}\n"
       },
-      "recorded_at": "2026-09-12T21:58:07Z"
+      "recorded_at": "2026-12-20T05:15:56Z"
     },
     {
       "request": {
@@ -33,24 +32,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "776",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"mc_1789250287444_0\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"{\\\"city\\\":\\\"Paris\\\",\\\"temp_c\\\":18,\\\"conditions\\\":\\\"light rain\\\"}\",\"tool_call_id\":\"mc_1789250287444_0\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"reasoning_effort\":\"none\"}",
-        "body_digest": "2d56c04be956db26501032c827465c2edbd75f5261d23b3c751526f57fb6e001"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Use the supplied tools when they apply.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Paris? Use the get_weather tool.\"}]},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"mc_1797743756323_12\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"Paris\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"{\\\"city\\\":\\\"Paris\\\",\\\"temp_c\\\":18,\\\"conditions\\\":\\\"light rain\\\"}\",\"tool_call_id\":\"mc_1797743756323_12\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Look up the current weather in a city\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}],\"reasoning_effort\":\"none\"}",
+        "body_digest": "714dc61d8c7ad9ab1b91beac539cdc6da47cf917b2d6ac9c692e3846a3e79681"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sat, 12 Sep 2026 21:58:07 GMT",
-          "Content-Length": "349"
+          "Date": "Sun, 20 Dec 2026 05:15:56 GMT",
+          "Content-Length": "415"
         },
-        "body": "{\"id\":\"chatcmpl-543\",\"object\":\"chat.completion\",\"created\":1789250287,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The weather in Paris is currently 18°C with light rain.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":132,\"completion_tokens\":19,\"total_tokens\":151}}\n"
+        "body": "{\"id\":\"chatcmpl-EPR3DM2FD5SHAYYPYEGIHMMRR7\",\"object\":\"chat.completion\",\"created\":1797743756,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The weather in Paris is currently 18°C with light rain.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":132,\"prompt_tokens_details\":{\"cached_tokens\":88},\"completion_tokens\":19,\"total_tokens\":151}}\n"
       },
-      "recorded_at": "2026-09-12T21:58:07Z"
+      "recorded_at": "2026-12-20T05:15:56Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "ollama_responses_text",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/responses",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "224",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_output_tokens\":512}",
-        "body_digest": "c85ed16307376cee00014b7eb718bb6909fc5206e4ac56c954c1392faa1a5ee1"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"store\":false,\"instructions\":\"Answer in one short sentence.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_output_tokens\":512}",
+        "body_digest": "1bbf93b511c096fa31899f261fad15cc74506dbed1a625bf8f94828a20a95280"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:19:26 GMT",
+          "Date": "Sun, 20 Dec 2026 05:15:27 GMT",
           "Transfer-Encoding": "chunked"
         },
-        "body": "{\"id\":\"resp_926335\",\"object\":\"response\",\"created_at\":1787501966,\"completed_at\":1787501966,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mxfp8\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"rs_resp_926335\",\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The tallest mountain on Earth (above sea level) is Mount Everest.\\n\\n    *   Option 1: Mount Everest is the tallest mountain on Earth.\\n    *   Option 2: The tallest mountain on Earth is Mount Everest.\\n    *   Option 3: Mount Everest. (Too short? The prompt asks for a sentence.)\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, accurate, one sentence).\\n\\n    *   One short sentence? Yes.\"}],\"encrypted_content\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The tallest mountain on Earth (above sea level) is Mount Everest.\\n\\n    *   Option 1: Mount Everest is the tallest mountain on Earth.\\n    *   Option 2: The tallest mountain on Earth is Mount Everest.\\n    *   Option 3: Mount Everest. (Too short? The prompt asks for a sentence.)\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, accurate, one sentence).\\n\\n    *   One short sentence? Yes.\"},{\"id\":\"msg_197407\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":1,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":1,\"reasoning\":null,\"usage\":{\"input_tokens\":30,\"output_tokens\":145,\"total_tokens\":175,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":512,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
+        "body": "{\"id\":\"resp_PKRVIXTQ236HGDHGOUBPZYNILD\",\"object\":\"response\",\"created_at\":1797743727,\"completed_at\":1797743727,\"status\":\"completed\",\"incomplete_details\":null,\"model\":\"gemma4:26b-mlx\",\"previous_response_id\":null,\"instructions\":\"Answer in one short sentence.\",\"output\":[{\"id\":\"rs_resp_PKRVIXTQ236HGDHGOUBPZYNILD\",\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The highest mountain above sea level is Mount Everest.\\n\\n    *   The tallest mountain on Earth is Mount Everest.\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   It is Mount Everest.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, direct, one short sentence).\\n\\n    *   One short sentence? Yes.\\n    *   Accurate? Yes.\"}],\"encrypted_content\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The highest mountain above sea level is Mount Everest.\\n\\n    *   The tallest mountain on Earth is Mount Everest.\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   It is Mount Everest.\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, direct, one short sentence).\\n\\n    *   One short sentence? Yes.\\n    *   Accurate? Yes.\"},{\"id\":\"msg_I47NII3JWJOZG3SQWCH2FQ4K4Z\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Mount Everest is the tallest mountain on Earth.\",\"annotations\":[],\"logprobs\":[]}]}],\"error\":null,\"tools\":[],\"tool_choice\":\"auto\",\"truncation\":\"disabled\",\"parallel_tool_calls\":true,\"text\":{\"format\":{\"type\":\"text\"}},\"top_p\":null,\"presence_penalty\":0,\"frequency_penalty\":0,\"top_logprobs\":0,\"temperature\":null,\"reasoning\":null,\"usage\":{\"input_tokens\":30,\"output_tokens\":130,\"total_tokens\":160,\"input_tokens_details\":{\"cached_tokens\":29},\"output_tokens_details\":{\"reasoning_tokens\":0}},\"max_output_tokens\":512,\"max_tool_calls\":null,\"store\":false,\"background\":false,\"service_tier\":\"default\",\"metadata\":{},\"safety_identifier\":null,\"prompt_cache_key\":null}\n"
       },
-      "recorded_at": "2026-08-23T16:19:26Z"
+      "recorded_at": "2026-12-20T05:15:27Z"
     }
   ]
 }

@@ -46,9 +46,10 @@ module Liaison::Protocol::Gemini
       # Calls so far per function name; with the name, the ordinal is the
       # identifier.
       ordinals = Hash(String, Int32).new(0)
+      names = call_names(session)
 
       session.messages.each_with_index do |message, index|
-        parts = parts_for(message, index, report, plan, pending, ordinals)
+        parts = parts_for(message, index, report, plan, pending, ordinals, names)
         next if parts.empty?
 
         # Anything that is not a tool response ends the run, a model turn
@@ -65,7 +66,8 @@ module Liaison::Protocol::Gemini
 
       {Wire::Request.new(model, contents, session.system_prompt, declarations(options),
         options.max_output_tokens, thinking_budget: budget, thinking_level: level,
-        tool_mode: options.tool_choice.try { |choice| TOOL_MODES[choice] }), report}
+        tool_mode: options.tool_choice.try { |choice| TOOL_MODES[choice] },
+        include_thoughts: options.reasoning_text.summarized?), report}
     end
 
     # The thinking budget or level; at most one, since both in one
@@ -83,7 +85,7 @@ module Liaison::Protocol::Gemini
       # These models reject `thinkingBudget: 0`, which is how `Disable` is
       # rendered, so the lowest rung is sent instead and recorded as
       # `Degraded`: the caller asked for no thinking and gets some.
-      if rendering.disable? && CANNOT_DISABLE_THINKING.includes?(model)
+      if rendering.disable? && CANNOT_DISABLE_THINKING.includes?(model.downcase)
         report.record(MPSH::Outcome::Degraded,
           "reasoning control: reasoning off not supported on #{model}, sent as the lowest rung instead")
         return {nil, REASONING_LEVELS[Reasoning::Effort::Low]}
@@ -150,7 +152,8 @@ module Liaison::Protocol::Gemini
                           report : Capability::Report,
                           plan : Capability::Retention::Plan,
                           pending : Array(Wire::Part),
-                          ordinals : Hash(String, Int32)) : Array(Wire::Part)
+                          ordinals : Hash(String, Int32),
+                          names : Hash(String, String)) : Array(Wire::Part)
       parts = [] of Wire::Part
 
       message.content.each do |block|
@@ -163,7 +166,7 @@ module Liaison::Protocol::Gemini
           rendered = function_call(block, index, report, ordinals)
           parts << rendered if rendered
         in MPSH::ToolResultBlock
-          rendered = function_response(block, index, report, pending)
+          rendered = function_response(block, index, report, pending, names)
           parts << rendered if rendered
         in MPSH::RefusalBlock
           outcome = Capability::Resolver.outcome(block, profile)
@@ -198,12 +201,14 @@ module Liaison::Protocol::Gemini
       Wire::FunctionCallPart.new(block.name, block.arguments.to_json, signature)
     end
 
-    # A response names the function it answers, recovered from the
-    # translation table, or `unknown_function` when its call was not mapped.
+    # A response names the function it answers: from the translation table,
+    # else from its call in the session (a call degraded and not sent), else
+    # `unknown_function`.
     private def function_response(block : MPSH::ToolResultBlock, index : Int32,
                                   report : Capability::Report,
-                                  pending : Array(Wire::Part)) : Wire::Part?
-      outcome = Capability::Resolver.outcome(block, profile)
+                                  pending : Array(Wire::Part),
+                                  names : Hash(String, String)) : Wire::Part?
+      outcome = Capability::Resolver.frame_outcome(block, profile)
       report.record(outcome, "tool result as a functionResponse part",
         index, MPSH::BlockKind::ToolResult)
       return if outcome.lossy?
@@ -215,19 +220,37 @@ module Liaison::Protocol::Gemini
           text << nested.text
         else
           part = render(nested, index, report, Capability::Resolver::Nesting::InsideToolResult)
-          if part
+          case part
+          when Wire::TextPart
+            # A fallback is text, and stays in the result.
+            text << part.text
+          when Wire::Part
             pending << part
             text << COMPENSATION_PLACEHOLDER
           end
         end
       end
 
-      Wire::FunctionResponsePart.new(function_name(block), {output: text.join("\n")}.to_json)
+      Wire::FunctionResponsePart.new(function_name(block, names), {output: text.join("\n")}.to_json)
     end
 
-    private def function_name(block : MPSH::ToolResultBlock) : String
+    private def function_name(block : MPSH::ToolResultBlock, names : Hash(String, String)) : String
       key = calls.provider_id(block.call_id)
-      key ? key.rpartition('#')[0] : "unknown_function"
+      return key.rpartition('#')[0] if key
+      names[block.call_id]? || "unknown_function"
+    end
+
+    # Each tool call's name by its MPSH id. Kept apart from the translation
+    # table, which binds only calls sent, so a dropped call takes no ordinal
+    # and export's count over the wire still lines up.
+    private def call_names(session : MPSH::Session) : Hash(String, String)
+      names = {} of String => String
+      session.messages.each do |message|
+        message.content.each do |block|
+          names[block.call_id] = block.name if block.is_a?(MPSH::ToolCallBlock)
+        end
+      end
+      names
     end
 
     private def thought(block : MPSH::ReasoningBlock, index : Int32,

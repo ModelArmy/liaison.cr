@@ -1,6 +1,6 @@
 {
   "name": "ollama_chat_completions_text",
-  "recorded_with": "wiretap/0.4.0",
+  "recorded_with": "wiretap/0.4.2",
   "interactions": [
     {
       "request": {
@@ -8,24 +8,23 @@
         "url": "http://localhost:11434/v1/chat/completions",
         "headers": {
           "content-type": "application/json",
-          "Content-Length": "210",
           "Host": "localhost:11434",
           "User-Agent": "Crystal",
           "Accept-Encoding": "gzip, deflate"
         },
-        "body": "{\"model\":\"gemma4:26b-mxfp8\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_tokens\":512}",
-        "body_digest": "1e4d95a0c48d60c0798f3c9312e49999a26787d88d32ef7cfc6d611302f5f47f"
+        "body": "{\"model\":\"gemma4:26b-mlx\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one short sentence.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the tallest mountain on Earth?\"}]}],\"max_tokens\":512}",
+        "body_digest": "06624137a7bf4b8bacdf51eff33292f8d18a71b3a59302af81949a7f8a7da18b"
       },
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json",
-          "Date": "Sun, 23 Aug 2026 16:19:23 GMT",
-          "Content-Length": "754"
+          "Date": "Sun, 20 Dec 2026 05:15:26 GMT",
+          "Content-Length": "955"
         },
-        "body": "{\"id\":\"chatcmpl-709\",\"object\":\"chat.completion\",\"created\":1787501963,\"model\":\"gemma4:26b-mxfp8\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\",\"reasoning\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   Mount Everest is the tallest mountain on Earth (above sea level).\\n\\n    *   Mount Everest is the tallest mountain on Earth.\\n    *   The tallest mountain on Earth is Mount Everest.\\n\\n    *   One short sentence? Yes.\\n\\n    *   Mount Everest is the tallest mountain on Earth.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":30,\"completion_tokens\":105,\"total_tokens\":135}}\n"
+        "body": "{\"id\":\"chatcmpl-WFUMP3PDZCNDV74SSHY53NWIOG\",\"object\":\"chat.completion\",\"created\":1797743726,\"model\":\"gemma4:26b-mlx\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Mount Everest is the tallest mountain on Earth.\",\"reasoning\":\"*   Question: \\\"What is the tallest mountain on Earth?\\\"\\n    *   Constraint: \\\"Answer in one short sentence.\\\"\\n\\n    *   The tallest mountain above sea level is Mount Everest.\\n\\n    *   Option 1: Mount Everest is the tallest mountain on Earth.\\n    *   Option 2: The tallest mountain on Earth is Mount Everest.\\n    *   Option 3: Mount Everest. (Too short/not a sentence)\\n\\n    *   \\\"Mount Everest is the tallest mountain on Earth.\\\" (Simple, direct, one short sentence).\\n\\n    *   One short sentence? Yes.\\n    *   Accurate? Yes.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":30,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":148,\"total_tokens\":178}}\n"
       },
-      "recorded_at": "2026-08-23T16:19:23Z"
+      "recorded_at": "2026-12-20T05:15:26Z"
     }
   ]
 }
