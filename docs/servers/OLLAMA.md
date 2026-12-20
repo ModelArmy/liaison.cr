@@ -202,9 +202,10 @@ exercises three reasoning paths that a non-thinking one leaves untouched. It
 also changes every transcript digest: re-recording with a different model
 re-cuts the lot.
 
-Transcripts are currently recorded with `gemma4:26b-mxfp8` — around 100–190
-output tokens per reply, against 2,855 for a smaller and more excitable model.
-Cheap to re-record, and well behaved.
+Transcripts are currently recorded with `gemma4:26b-mlx`: 9 to 167 output
+tokens per reply, median 57, against 2,855 for a smaller and more excitable
+model. The short end is the end-to-end handoffs, which ask for short answers
+with reasoning off. Cheap to re-record, and well behaved.
 
 ## What a green run here does not prove
 
