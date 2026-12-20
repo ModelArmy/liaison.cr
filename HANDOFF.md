@@ -314,7 +314,14 @@ requests are no longer stored at the provider.** Every request sends
 `store: false`, `Provider.for(..., store: true)` restores the default, and a
 reasoning item is then replayed without its `id`
 (`docs/protocols/RESPONSES.md`). Next: the rest of `WILL FIX`, which
-`SCOPE.md` orders by urgency.
+`SCOPE.md` orders by urgency, starting with *Model-bound reasoning is a read
+matrix, not a producer list*.
+
+**The Ollama specs and samples now run `gemma4:26b-mlx`**, so re-recording
+them needs that model pulled locally. `ollama_chat_stream_cut.json` was re-cut
+by hand from the new `ollama_chat_stream_tools` recording; the table in
+`spec/conformance/interrupted_spec.cr` says where. The shard is at 0.3.0, for
+the breaking changes above.
 
 **Waiting on a recording: Azure GPT-5.6 Luna and GPT-6 Luna.** Nothing to
 catalogue, since Azure deployment names carry no model identity, but one claim
@@ -325,15 +332,10 @@ deployment of each settles whether `docs/servers/AZURE.md` needs a note to use
 Responses for that combination. Held until the account's keys and endpoint
 are sorted.
 
-Two `WILL FIX` items came out of the model round. *Fable's reasoning is
-model-bound, and replays as if it were not* is the one with reach: `own?` keys
-on the vendor, so reasoning a Fable model produced replays `Exact` to another
-Claude model, which drops it unannounced. Whether the producing model belongs
-in a reasoning block's provenance is a format question, not a protocol one.
-The other is the shape option B would take — `CANNOT_DISABLE_THINKING` as one
-`Catalog` axis rather than two protocol lists — logged under *A model catalog,
-keyed independently of protocol*, to do when a third model or protocol needs
-it.
+One `WILL FIX` shape came out of the model round: `CANNOT_DISABLE_THINKING`
+as one `Catalog` axis rather than two protocol lists, logged under *A model
+catalog, keyed independently of protocol*, to do when a third model or
+protocol needs it.
 
 **Tool execution's library half is built, and the library half is all this
 shard owes.** What an application declares and what it runs is its question, not
